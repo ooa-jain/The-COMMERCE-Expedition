@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facilitator dashboard — COMMERCE</title>
+<link rel="icon" type="image/png" href="/static/img/logo.png" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#F4F1E8; --card:#FBF8EE; --card-2:#FFFAE7; --ink:#1C2A22; --ink-soft:#52635A;
+  --leaf:#2E7D5B; --leaf-deep:#1F5A41; --sun:#F2A93B; --sun-deep:#D88819;
+  --rose:#E94B6A; --sky:#3A8DCB; --grape:#7E5BD9; --line:#E2DCC8;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5;
+  background-image: 
+    linear-gradient(rgba(46, 125, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 125, 91, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+  min-height: 100vh;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(242,169,59,0.05) 0%, rgba(46,125,91,0.01) 75%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 22px 80px;position: relative;z-index: 1;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand img{height:42px;}
+.brand .nm{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;}
+.brand .nm span{color:var(--rose);}
+.brand .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn-pill{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-decoration:none;
+  border:1.5px solid var(--line);padding:8px 12px;border-radius:99px;background:var(--card);color:var(--ink-soft);
+  display:inline-flex;align-items:center;gap:6px;
+  transition: all 0.15s ease-in-out;
+}
+.btn-pill:hover{color:var(--leaf);border-color:var(--leaf);transform:translateY(-1px);}
+.btn-pill.danger:hover{color:var(--rose);border-color:var(--rose);}
+
+/* ---------- HERO STRIP ---------- */
+.hero{
+  background:linear-gradient(135deg,var(--leaf-deep),var(--leaf) 60%,var(--sky));
+  color:#F4FBF6;border-radius:20px;padding:24px 26px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  box-shadow:0 24px 50px -28px rgba(31,90,65,.4);
+}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(22px,4vw,30px);margin:0 0 4px;letter-spacing:-.01em;}
+.hero p{margin:0;color:#DAEEDF;font-size:14.5px;}
+.hero .live{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#FFE2A1;}
+.hero .live .dot{width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgba(242,169,59,.3);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+
+/* ---------- STATS GRID ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.stats{grid-template-columns:1fr;}}
+.stat{
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -14px rgba(31,90,65,.35);
+}
+.stat .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+.stat .val{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.05;margin-top:6px;letter-spacing:-.02em;}
+.stat .val.leaf{color:var(--leaf);}
+.stat .val.rose{color:var(--rose);}
+.stat .val.sun{color:var(--sun-deep);}
+.stat .val.sky{color:var(--sky);}
+.stat .sub{font-size:12.5px;color:var(--ink-soft);margin-top:6px;}
+
+/* ---------- CHARTS ROW ---------- */
+.charts-row{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-bottom:20px;}
+@media(max-width:980px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 14px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.chart-card h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 12px;letter-spacing:-.01em;}
+.chart-card .hint{font-size:12px;color:var(--ink-soft);margin:0 0 10px;}
+.chart-wrap{position:relative;height:280px;}
+@media(max-width:600px){.chart-wrap{height:240px;}}
+.chart-empty{
+  position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-soft);font-size:13px;text-align:center;padding:0 20px;
+}
+
+/* ---------- FILTER BAR ---------- */
+.filterbar{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:18px;margin-bottom:18px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.filterbar h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 12px;letter-spacing:-.01em;}
+.filt-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+  gap:12px 14px;
+}
+.filt-grid label{display:block;}
+.filt-grid .lab{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+.filt-grid input, .filt-grid select{
+  width:100%;font-family:var(--body);font-size:14px;color:var(--ink);
+  background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:10px 11px;
+  margin-top:4px;
+}
+.filt-grid input:focus, .filt-grid select:focus{outline:none;border-color:var(--leaf);}
+
+.filt-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  align-items: center;
+}
+.filt-actions .btn{
+  font-family:var(--display);font-weight:600;font-size:14px;border-radius:10px;padding:11px 18px;
+  border:none;cursor:pointer;letter-spacing:.01em;
+  transition: all 0.15s ease-in-out;
+}
+.filt-actions .apply{background:var(--leaf);color:#fff;}
+.filt-actions .apply:hover{background:var(--leaf-deep);transform: translateY(-1px);}
+.filt-actions .reset{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line);}
+.filt-actions .reset:hover{border-color:var(--rose);color:var(--rose);transform: translateY(-1px);}
+.filt-actions .export{background:var(--sun);color:#3A2A05;margin-left:auto;}
+.filt-actions .export:hover{background:var(--sun-deep);color:#fff;transform: translateY(-1px);}
+
+@media(max-width: 600px){
+  .filt-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filt-actions .export {
+    margin-left: 0;
+    text-align: center;
+  }
+}
+
+/* ---------- CHIPS (active filters) ---------- */
+.active{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.active .chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  background:#FFF1D4;color:#7A5210;border:1.5px solid #F2D89C;
+  padding:5px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;
+}
+.active .chip b{color:#3A2A05;}
+
+/* ---------- CAPABILITY BARS ---------- */
+.cap-row{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:10px;margin-bottom:9px;}
+.cap-row .nm{font-size:13.5px;}
+.cap-row .bar{height:18px;background:var(--line);border-radius:6px;overflow:hidden;}
+.cap-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--sky));transition:width .4s;}
+.cap-row .v{font-family:var(--mono);font-weight:700;font-size:13px;text-align:right;color:var(--leaf);}
+
+/* ---------- RESPONSES TABLE ---------- */
+.tbl-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1.5px solid var(--line);flex-wrap:wrap;gap:8px;}
+.tbl-head h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0;}
+.tbl-head .count{font-family:var(--mono);font-size:12px;color:var(--ink-soft);}
+.tbl-scroll{overflow-x:auto;max-height:65vh;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px;}
+thead th{
+  position:sticky;top:0;background:var(--card);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-soft);text-align:left;padding:12px 12px;border-bottom:1.5px solid var(--line);
+  font-weight:700;cursor:pointer;user-select:none;white-space:nowrap;
+}
+thead th:hover{color:var(--leaf);}
+thead th .arr{color:var(--leaf);font-size:11px;margin-left:3px;}
+tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:hover{background:#FFFAE7;}
+tbody tr:last-child td{border-bottom:none;}
+.cell-name{font-weight:600;}
+.cell-dept{color:var(--ink-soft);font-size:13px;}
+.cell-stop{max-width:340px;}
+.cell-stop .text{font-size:13.5px;line-height:1.45;word-break:break-word;white-space:pre-wrap;}
+.scores{display:flex;gap:3px;flex-wrap:wrap;}
+.scores .s{width:24px;height:24px;border-radius:6px;background:var(--line);color:var(--ink-soft);font-family:var(--mono);font-size:11px;font-weight:700;display:grid;place-items:center;}
+.scores .s.hi{background:var(--sun);color:#3A2A05;}
+.scores .s.mid{background:#FFE3B5;color:#7A5210;}
+.dept-pill{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;
+  background:#E8F1EC;color:var(--leaf-deep);
+  padding:4px 9px;border-radius:99px;border:1px solid #C8DDD2;
+}
+.dept-pill.blank{background:#F0EAD8;color:var(--ink-soft);border-color:var(--line);}
+.del{
+  background:transparent;border:1.5px solid var(--line);color:var(--ink-soft);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  padding:5px 9px;border-radius:8px;cursor:pointer;
+  transition: all 0.15s ease-in-out;
+}
+.del:hover{border-color:var(--rose);color:var(--rose);transform: scale(1.05);}
+
+/* ---------- EMPTY ---------- */
+.empty{padding:40px 20px;text-align:center;color:var(--ink-soft);}
+.empty .icon{font-size:38px;margin-bottom:8px;}
+
+/* ---------- PAGINATION ---------- */
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1.5px solid var(--line);flex-wrap:wrap;}
+.pager .info{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);}
+.pager button{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;
+  background:var(--card);border:1.5px solid var(--line);color:var(--ink-soft);
+  padding:7px 12px;border-radius:99px;cursor:pointer;
+  transition: all 0.15s ease-in-out;
+}
+.pager button:hover{border-color:var(--leaf);color:var(--leaf);}
+.pager button:disabled{opacity:.4;cursor:not-allowed;}
+
+@media (max-width:600px){
+  .wrap{padding:14px 12px 60px;}
+  .cap-row{grid-template-columns:110px 1fr 32px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <div class="brand">
+    <img src="/static/img/logo.png" alt="logo" onerror="this.style.display='none'">
+    <div>
+      <div class="nm">COMMERCE</div>
+      <div class="tag">Facilitator dashboard</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn-pill" href="/">↗ Open public form</a>
+    <a class="btn-pill" href="/api/admin/export.csv">⬇ Export CSV</a>
+    <form method="post" action="/admin/logout" style="margin:0">
+      <button class="btn-pill danger" type="submit" style="font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;border:1.5px solid var(--line);padding:8px 12px;border-radius:99px;background:var(--card);color:var(--ink-soft);cursor:pointer">Sign out</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ HERO STRIP ============ -->
+<div class="hero">
+  <div>
+    <h1>The room, right now.</h1>
+    <p>Live view of every faculty response. Filter, sort, drill in, export.</p>
+  </div>
+  <div class="live"><span class="dot"></span> Live</div>
+</div>
+
+<!-- ============ STATS ============ -->
+<div class="stats">
+  <div class="stat">
+    <div class="lab">Total responses</div>
+    <div class="val leaf" id="statTotal">0</div>
+    <div class="sub">Faculty who have signed in</div>
+  </div>
+  <div class="stat">
+    <div class="lab">Avg. retention guess</div>
+    <div class="val rose" id="statRet">—</div>
+    <div class="sub">Real answer (live in room) ≈ lower</div>
+  </div>
+  <div class="stat">
+    <div class="lab">Unique departments</div>
+    <div class="val sun" id="statDept">0</div>
+    <div class="sub">Across the cohort</div>
+  </div>
+  <div class="stat">
+    <div class="lab">Avg. confidence</div>
+    <div class="val sky" id="statAvgConf">—</div>
+    <div class="sub">Across the 8 capabilities</div>
+  </div>
+</div>
+
+<!-- ============ CHARTS ============ -->
+<div class="charts-row">
+  <div class="chart-card">
+    <h3>Faculty by department</h3>
+    <p class="hint">Tap a slice to filter the table below.</p>
+    <div class="chart-wrap"><canvas id="deptChart"></canvas><div class="chart-empty" id="deptChartEmpty">No data yet.</div></div>
+  </div>
+  <div class="chart-card">
+    <h3>Average confidence by capability (1–5)</h3>
+    <p class="hint">Where the room feels strongest — and where to lean in.</p>
+    <div id="capBars"></div>
+  </div>
+</div>
+
+<!-- ============ FILTER BAR ============ -->
+<form class="filterbar" id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+  <h3>Filter the room</h3>
+  <div class="filt-grid">
+    <label><span class="lab">Name contains</span>
+      <input type="text" id="fName" placeholder="e.g. Rao">
+    </label>
+    <label><span class="lab">Department</span>
+      <select id="fDept"><option value="">All departments</option></select>
+    </label>
+    <label><span class="lab">Min retention %</span>
+      <input type="number" id="fMinRet" min="0" max="100" placeholder="0–100">
+    </label>
+    <label><span class="lab">Max retention %</span>
+      <input type="number" id="fMaxRet" min="0" max="100" placeholder="0–100">
+    </label>
+    <label><span class="lab">Sort by</span>
+      <select id="fSortBy">
+        <option value="created_at">Newest first</option>
+        <option value="name">Name</option>
+        <option value="dept">Department</option>
+        <option value="retention">Retention</option>
+      </select>
+    </label>
+    <label><span class="lab">Direction</span>
+      <select id="fSortDir">
+        <option value="desc">Descending</option>
+        <option value="asc">Ascending</option>
+      </select>
+    </label>
+    <label><span class="lab">Rows</span>
+      <select id="fLimit">
+        <option value="50">50</option>
+        <option value="100" selected>100</option>
+        <option value="200">200</option>
+        <option value="500">500</option>
+      </select>
+    </label>
+  </div>
+  <div class="filt-actions">
+    <button class="btn apply" type="submit">Apply filters</button>
+    <button class="btn reset" type="button" onclick="resetFilters()">Reset</button>
+    <a class="btn export" href="/api/admin/export.csv" id="exportBtn">⬇ Export filtered CSV</a>
+  </div>
+  <div class="active" id="activeChips" style="display:none"></div>
+</form>
+
+<!-- ============ RESPONSES TABLE ============ -->
+<div class="tbl-card">
+  <div class="tbl-head">
+    <h3>Responses</h3>
+    <span class="count" id="rowCount">0 of 0</span>
+  </div>
+  <div class="tbl-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="created_at">When <span class="arr" id="arr-created_at"></span></th>
+          <th data-sort="name">Name <span class="arr" id="arr-name"></span></th>
+          <th data-sort="dept">Department <span class="arr" id="arr-dept"></span></th>
+          <th data-sort="retention">Retention <span class="arr" id="arr-retention"></span></th>
+          <th>8-capability scores</th>
+          <th>What they will STOP</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <div class="info" id="pageInfo">Page 1</div>
+    <div style="display:flex;gap:6px">
+      <button onclick="prevPage()" id="prevBtn">← Prev</button>
+      <button onclick="nextPage()" id="nextBtn">Next →</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const CAPS = [
+  ["E","Empathy"],["C","Creativity"],["M","Mindset"],["O","Ownership"],
+  ["R","Reasoning"],["C","Curiosity"],["E","Engage"],["M","Metacognition"]
+];
+const PIE_PALETTE = [
+  "#2E7D5B","#F2A93B","#3A8DCB","#E94B6A","#7E5BD9","#D88819",
+  "#1F5A41","#F4B860","#286EA6","#BE401C","#5A3FB3","#C49B2A",
+  "#5BA68A","#E96B5F","#9CC9E6","#A77BDA"
+];
+
+const state = {
+  skip: 0, limit: 100, total: 0, rows: [], sortBy: 'created_at', sortDir: 'desc',
+  filters: { name:'', dept:'', minRet:null, maxRet:null },
+  departments: [],
+  charts: {}
+};
+
+function escapeHtml(s){
+  return (s||'').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function buildQuery(){
+  const q = new URLSearchParams();
+  if (state.filters.name) q.set('name', state.filters.name);
+  if (state.filters.dept) q.set('dept', state.filters.dept);
+  if (state.filters.minRet != null && state.filters.minRet !== '') q.set('min_retention', state.filters.minRet);
+  if (state.filters.maxRet != null && state.filters.maxRet !== '') q.set('max_retention', state.filters.maxRet);
+  q.set('sort_by', state.sortBy);
+  q.set('sort_dir', state.sortDir);
+  q.set('limit', state.limit);
+  q.set('skip', state.skip);
+  return q.toString();
+}
+
+async function loadRows(){
+  const r = await fetch('/api/admin/responses?' + buildQuery());
+  if (r.status === 401 || r.status === 303) { window.location = '/admin/login'; return; }
+  state.rows = await r.json();
+  renderRows();
+}
+
+async function loadStats(){
+  const r = await fetch('/api/admin/stats');
+  if (r.status === 401 || r.status === 303) { window.location = '/admin/login'; return; }
+  const s = await r.json();
+  document.getElementById('statTotal').textContent = s.total;
+  document.getElementById('statRet').textContent = s.total ? Math.round(s.avg_retention)+'%' : '—';
+  document.getElementById('statDept').textContent = Object.keys(s.per_dept_counts || {}).length;
+  const avgConf = s.per_capability_avg.length
+    ? (s.per_capability_avg.reduce((a,b)=>a+b,0) / s.per_capability_avg.length)
+    : 0;
+  document.getElementById('statAvgConf').textContent = s.total ? avgConf.toFixed(2) : '—';
+
+  // Capability bars
+  const bars = document.getElementById('capBars');
+  bars.innerHTML = CAPS.map((c,i)=>{
+    const v = (s.per_capability_avg[i] || 0);
+    return `<div class="cap-row">
+      <div class="nm">${c[0]} · ${c[1]}</div>
+      <div class="bar"><i style="width:${(v/5*100).toFixed(0)}%"></i></div>
+      <div class="v">${v.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+
+  // Department pie chart
+  const entries = Object.entries(s.per_dept_counts || {});
+  if (entries.length === 0) {
+    document.getElementById('deptChartEmpty').style.display = 'grid';
+    if (state.charts.dept) { state.charts.dept.destroy(); state.charts.dept = null; }
+  } else {
+    document.getElementById('deptChartEmpty').style.display = 'none';
+    drawDeptChart(entries);
+  }
+
+  // Populate the department dropdown filter
+  state.departments = entries.map(e => e[0]);
+  const sel = document.getElementById('fDept');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All departments</option>' +
+    entries.map(([d, n]) => `<option value="${escapeHtml(d)}">${escapeHtml(d)} (${n})</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+function drawDeptChart(entries){
+  const labels = entries.map(e => e[0]);
+  const counts = entries.map(e => e[1]);
+  const colors = labels.map((_, i) => PIE_PALETTE[i % PIE_PALETTE.length]);
+  const ctx = document.getElementById('deptChart').getContext('2d');
+  if (state.charts.dept) state.charts.dept.destroy();
+  state.charts.dept = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: counts, backgroundColor: colors, borderColor: '#FBF8EE', borderWidth: 2 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '55%',
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: 'Inter', size: 12 }, boxWidth: 12, padding: 10 } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+              const pct = total ? ((ctx.parsed / total) * 100).toFixed(0) : 0;
+              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+            }
+          }
+        }
+      },
+      onClick: (evt, items) => {
+        if (!items.length) return;
+        const idx = items[0].index;
+        const dept = labels[idx];
+        // Toggle: same dept clears it, different dept applies it.
+        if (state.filters.dept === dept) state.filters.dept = '';
+        else state.filters.dept = dept;
+        document.getElementById('fDept').value = state.filters.dept;
+        state.skip = 0;
+        loadRows();
+      }
+    }
+  });
+}
+
+function renderRows(){
+  const tbody = document.getElementById('rows');
+  if (!state.rows.length){
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="icon">🌱</div>No responses match your filters yet.<br>Share the public form to fill the room.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = state.rows.map(r => {
+      const scoreChips = (r.scores || []).map(v => {
+        const cls = v >= 4 ? 'hi' : v >= 3 ? 'mid' : '';
+        return `<span class="s ${cls}">${v}</span>`;
+      }).join('');
+      const when = new Date(r.created_at);
+      const whenStr = isNaN(when) ? '' : when.toLocaleString();
+      const dept = (r.dept || '').trim();
+      const deptPill = dept
+        ? `<span class="dept-pill">${escapeHtml(dept)}</span>`
+        : `<span class="dept-pill blank">—</span>`;
+      return `<tr>
+        <td style="font-size:12px;color:var(--ink-soft);white-space:nowrap">${escapeHtml(whenStr)}</td>
+        <td class="cell-name">${escapeHtml(r.name)}</td>
+        <td>${deptPill}</td>
+        <td><b>${r.retention}%</b></td>
+        <td><div class="scores">${scoreChips}</div></td>
+        <td class="cell-stop"><div class="text">${escapeHtml(r.stop)}</div></td>
+        <td><button class="del" onclick="deleteRow('${r.id}')">Delete</button></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('rowCount').textContent = `${state.rows.length} loaded`;
+  const page = Math.floor(state.skip/state.limit) + 1;
+  document.getElementById('pageInfo').textContent = `Page ${page} · showing ${state.rows.length} of up to ${state.limit}`;
+  document.getElementById('prevBtn').disabled = state.skip === 0;
+  document.getElementById('nextBtn').disabled = state.rows.length < state.limit;
+
+  for (const k of ['name','dept','retention','created_at']){
+    document.getElementById('arr-'+k).textContent = '';
+  }
+  document.getElementById('arr-'+state.sortBy).textContent = state.sortDir === 'desc' ? '↓' : '↑';
+
+  const chips = [];
+  if (state.filters.name) chips.push(`<span class="chip">name: <b>${escapeHtml(state.filters.name)}</b></span>`);
+  if (state.filters.dept) chips.push(`<span class="chip">dept: <b>${escapeHtml(state.filters.dept)}</b></span>`);
+  if (state.filters.minRet != null && state.filters.minRet !== '') chips.push(`<span class="chip">ret ≥ <b>${state.filters.minRet}%</b></span>`);
+  if (state.filters.maxRet != null && state.filters.maxRet !== '') chips.push(`<span class="chip">ret ≤ <b>${state.filters.maxRet}%</b></span>`);
+  const ac = document.getElementById('activeChips');
+  if (chips.length){ ac.style.display = 'flex'; ac.innerHTML = chips.join(''); }
+  else ac.style.display = 'none';
+}
+
+function applyFilters(){
+  state.filters.name = document.getElementById('fName').value.trim();
+  state.filters.dept = document.getElementById('fDept').value;
+  state.filters.minRet = document.getElementById('fMinRet').value;
+  state.filters.maxRet = document.getElementById('fMaxRet').value;
+  state.sortBy = document.getElementById('fSortBy').value;
+  state.sortDir = document.getElementById('fSortDir').value;
+  state.limit = +document.getElementById('fLimit').value;
+  state.skip = 0;
+  loadRows();
+}
+
+function resetFilters(){
+  document.getElementById('fName').value = '';
+  document.getElementById('fDept').value = '';
+  document.getElementById('fMinRet').value = '';
+  document.getElementById('fMaxRet').value = '';
+  document.getElementById('fSortBy').value = 'created_at';
+  document.getElementById('fSortDir').value = 'desc';
+  document.getElementById('fLimit').value = '100';
+  applyFilters();
+}
+
+function prevPage(){ if (state.skip >= state.limit){ state.skip -= state.limit; loadRows(); } }
+function nextPage(){ if (state.rows.length === state.limit){ state.skip += state.limit; loadRows(); } }
+
+async function deleteRow(id){
+  if (!confirm('Delete this response? This cannot be undone.')) return;
+  const r = await fetch('/api/admin/responses/'+id, { method:'DELETE' });
+  if (r.ok) { loadRows(); loadStats(); }
+  else alert('Could not delete.');
+}
+
+// Click column header to sort
+document.querySelectorAll('thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    if (state.sortBy === k) state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+    else { state.sortBy = k; state.sortDir = 'desc'; }
+    document.getElementById('fSortBy').value = state.sortBy;
+    document.getElementById('fSortDir').value = state.sortDir;
+    state.skip = 0;
+    loadRows();
+  });
+});
+
+async function poll(){
+  await loadStats();
+  await loadRows();
+}
+poll();
+setInterval(loadStats, 15000);
+</script>
+</body>
+</html>

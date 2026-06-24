@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facilitator login — COMMERCE</title>
+<link rel="icon" type="image/png" href="/static/img/logo.png" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --paper:#F4F1E8; --card:#FBF8EE; --ink:#1C2A22; --ink-soft:#52635A;
+  --leaf:#2E7D5B; --leaf-deep:#1F5A41; --rose:#E94B6A; --line:#E2DCC8;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+  min-height:100vh;display:grid;place-items:center;padding:24px;
+  background-image: 
+    linear-gradient(rgba(46, 125, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 125, 91, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(242,169,59,0.06) 0%, rgba(46,125,91,0.02) 75%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.card{
+  width:100%;max-width:420px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:18px;padding:32px 28px;box-shadow:0 30px 60px -30px rgba(31,90,65,.3);
+  position: relative;
+  z-index: 1;
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.brand img{height:42px;}
+.brand .nm{font-family:var(--display);font-weight:800;font-size:20px;}
+.brand .nm span{color:var(--rose);}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px;}
+h1{font-family:var(--display);font-weight:800;font-size:26px;margin:0 0 6px;letter-spacing:-.01em;}
+.sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 22px;}
+label{display:block;margin-bottom:14px;}
+.lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:6px;font-weight:700;}
+input{
+  width:100%;font-family:var(--body);font-size:15.5px;color:var(--ink);
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:13px 14px;
+}
+input:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,91,.18);}
+.btn{
+  width:100%;font-family:var(--display);font-weight:700;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--leaf) 0%,var(--leaf-deep) 100%);
+  border:none;border-radius:12px;padding:15px;cursor:pointer;margin-top:6px;
+  box-shadow:0 12px 26px -12px rgba(31,90,65,.6);
+  transition: all 0.15s ease-in-out;
+}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px);}
+.error{
+  background:#FFEFEF;border:1.5px solid var(--rose);color:var(--rose);
+  font-size:14px;padding:10px 12px;border-radius:10px;margin-bottom:14px;
+}
+.back{display:block;margin-top:18px;text-align:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--ink-soft);text-decoration:none;}
+.back:hover{color:var(--leaf);}
+</style>
+</head>
+<body>
+<form class="card" method="post" action="/admin/login">
+  <div class="brand">
+    <img src="/static/img/logo.png" alt="logo" onerror="this.style.display='none'">
+    <div>
+      <div class="nm">COMMERCE</div>
+    </div>
+  </div>
+  <div class="eyebrow">Facilitator access</div>
+  <h1>Welcome back.</h1>
+  <p class="sub">Sign in to see the live room, filter responses, and export data.</p>
+
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <label>
+    <span class="lab">Username</span>
+    <input type="text" name="username" required autofocus autocomplete="username" />
+  </label>
+  <label>
+    <span class="lab">Password</span>
+    <input type="password" name="password" required autocomplete="current-password" />
+  </label>
+
+  <button class="btn" type="submit">Unlock the room →</button>
+  <a class="back" href="/">← back to the field check-in</a>
+</form>
+</body>
+</html>

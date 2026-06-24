@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The COMMERCE Expedition — Field Check-In</title>
+<meta name="description" content="A joyful, on-your-feet learning expedition. Wear shoes you can move in. Mark your starting position." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/png" href="/static/img/logo.png" />
+<style>
+:root{
+  --paper:#F4F1E8;
+  --card:#FBF8EE;
+  --ink:#1C2A22;
+  --ink-soft:#52635A;
+  --sun:#F2A93B;
+  --sun-deep:#D88819;
+  --leaf:#2E7D5B;
+  --leaf-deep:#1F5A41;
+  --sky:#3A8DCB;
+  --sky-deep:#286EA6;
+  --rose:#E94B6A;
+  --grape:#7E5BD9;
+  --line:#E2DCC8;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);line-height:1.55;
+  background-image: 
+    linear-gradient(rgba(46, 125, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 125, 91, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+  min-height: 100vh;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(242,169,59,0.06) 0%, rgba(46,125,91,0.02) 75%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.wrap{max-width:780px;margin:0 auto;padding:24px 20px 80px;position:relative;z-index: 1;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:24px;padding:10px 16px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:14px;
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand img{height:42px;width:auto;display:block;}
+.brand .nm{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em;}
+.brand .nm span{color:var(--rose);}
+.brand .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+.topbar .admin-link{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-decoration:none;color:var(--ink-soft);border:1.5px solid var(--line);padding:7px 12px;border-radius:99px;}
+.topbar .admin-link:hover{color:var(--leaf);border-color:var(--leaf);}
+
+/* ---------- PROGRESS BAR ---------- */
+.progress-container {
+  margin-bottom: 24px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: none; /* Hidden on step 1 dynamically */
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 20px -15px rgba(31,90,65,0.15);
+}
+.progress-track {
+  height: 6px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--leaf) 0%, var(--sun) 100%);
+  width: 0%;
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.progress-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.progress-step-item .step-number {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: all 0.3s ease;
+}
+.progress-step-item.active .step-number {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(46, 125, 91, 0.18);
+}
+.progress-step-item.completed .step-number {
+  background: var(--leaf-deep);
+  border-color: var(--leaf-deep);
+  color: #fff;
+}
+.progress-step-item .step-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.3s ease;
+}
+.progress-step-item.active .step-label {
+  color: var(--leaf-deep);
+  font-weight: 700;
+}
+
+/* ---------- STEP CARD ---------- */
+.form-step {
+  display: none;
+}
+.form-step.active {
+  display: block;
+  animation: stepFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes stepFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.step-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 34px 28px;
+  box-shadow: 0 16px 36px -24px rgba(31,90,65,0.2);
+}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;background:linear-gradient(135deg,var(--leaf-deep) 0%,var(--leaf) 55%,var(--sky) 100%);
+  color:#F4FBF6;border-radius:18px;padding:34px 28px 32px;overflow:hidden;
+  box-shadow:0 24px 50px -28px rgba(31,90,65,.55);
+}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto auto;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,169,59,.55),transparent 65%);filter:blur(6px);pointer-events:none;
+}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 70px);pointer-events:none;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#FFD9A1;display:flex;gap:10px;align-items:center;}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgba(242,169,59,.25);animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,7vw,46px);line-height:1.04;margin:14px 0 10px;letter-spacing:-.02em;}
+h1 .word{display:inline-block;}
+h1 .word.alt{color:var(--sun);}
+.hero p{margin:0;max-width:50ch;color:#E2F0E6;font-size:15.5px;}
+.meta-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;position:relative;}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#FFF7E5;padding:6px 11px;border-radius:999px;}
+.chip b{color:#fff;}
+
+/* ---------- KIT NOTE ---------- */
+.kit{margin-top:16px;display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1.5px dashed var(--rose);border-left-width:6px;border-left-style:solid;border-radius:14px;padding:16px 18px;}
+.kit .tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:700;}
+.kit h3{font-family:var(--display);font-weight:700;font-size:19px;margin:3px 0 4px;}
+.kit p{margin:0;font-size:14.5px;color:var(--ink-soft);}
+.kit .ico{font-size:30px;line-height:1;animation:bob 2.6s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-3px) rotate(4deg);}}
+
+/* ---------- SECTION HEADERS ---------- */
+section{margin-top:6px;}
+.form-step section + section {margin-top: 28px;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.sec-head .num{font-family:var(--mono);font-weight:700;color:var(--rose);font-size:14px;background:#FFE5EC;padding:3px 8px;border-radius:7px;}
+.sec-head h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0;letter-spacing:-.01em;}
+.sec-sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 18px;max-width:60ch;}
+
+/* ---------- IDENTITY ---------- */
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:560px){.id-grid{grid-template-columns:1fr;}}
+label.fld{display:block;}
+.lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;display:block;font-weight:700;}
+input[type=text],textarea{
+  width:100%;font-family:var(--body);font-size:15.5px;color:var(--ink);
+  background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:13px 14px;
+  transition:border-color .15s, box-shadow .15s;
+}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,91,.18);}
+
+/* ---------- TRAIL (capability stations) ---------- */
+.trail{position:relative;}
+.station{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:16px 16px 18px;margin-bottom:12px;opacity:0;transform:translateY(10px);animation:rise .5s forwards;transition: border-color 0.2s, box-shadow 0.2s;}
+.station:hover {border-color: var(--leaf);box-shadow: 0 6px 16px -8px rgba(46, 125, 91, 0.12);}
+@keyframes rise{to{opacity:1;transform:none;}}
+.st-top{display:flex;gap:13px;align-items:flex-start;}
+.marker{flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--leaf),var(--leaf-deep));color:#fff;font-family:var(--display);font-weight:800;font-size:22px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);}
+.st-name{font-family:var(--display);font-weight:700;font-size:17.5px;margin:1px 0 2px;}
+.st-desc{font-size:13.5px;color:var(--ink-soft);margin:0;}
+/* meter */
+.meter{margin-top:14px;}
+.rungs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.rung{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;height:48px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:15px;color:var(--ink-soft);display:grid;place-items:center;transition:transform .08s ease,background .12s,color .12s,border-color .12s;}
+.rung:hover{transform:translateY(-2px);border-color:var(--sun);}
+.rung:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;}
+.rung.on{background:linear-gradient(135deg,var(--sun),var(--sun-deep));border-color:var(--sun-deep);color:#fff;}
+.rung.peak{box-shadow:0 0 0 3px rgba(242,169,59,.32);transform:translateY(-1px);}
+.scale-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:7px;}
+
+/* ---------- RETENTION SLIDER ---------- */
+.reten{background:linear-gradient(180deg,#fff 0%,#FFFAE7 100%);border:1.5px solid var(--line);border-radius:15px;padding:22px 18px;}
+.reten .readout{font-family:var(--display);font-weight:800;font-size:60px;line-height:1;color:var(--leaf);letter-spacing:-.02em;}
+.reten .readout span{font-size:28px;color:var(--rose);}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;
+  background:linear-gradient(90deg,var(--rose) 0%,var(--rose) var(--pct,0%),var(--line) var(--pct,0%),var(--line) 100%);
+  margin:18px 0 4px;
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid var(--leaf);cursor:pointer;box-shadow:0 4px 10px -2px rgba(31,90,65,.5);}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--leaf);cursor:pointer;}
+input[type=range]:focus-visible{outline:3px solid var(--leaf);outline-offset:4px;}
+.reten .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+.reveal-note{margin-top:14px;font-size:13.5px;color:var(--sun-deep);font-weight:500;display:flex;gap:8px;align-items:center;background:#FFF1D4;padding:10px 12px;border-radius:10px;}
+.reveal-note b{font-weight:700;}
+
+/* ---------- TEXTAREA ---------- */
+textarea{width:100%;min-height:130px;resize:vertical;font-family:var(--body);font-size:15.5px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:14px;line-height:1.55;}
+.stop-frame{position:relative;}
+.stop-stamp{position:absolute;top:-12px;right:14px;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;background:var(--rose);color:#fff;padding:5px 10px;border-radius:7px;transform:rotate(2deg);box-shadow:0 4px 10px -2px rgba(233,75,106,.5);}
+
+/* ---------- STEP NAVIGATION ---------- */
+.step-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+.step-nav button {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+.btn-step-prev {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+}
+.btn-step-prev:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn-step-next {
+  background: var(--leaf);
+  border: none;
+  color: #fff;
+  flex-grow: 1;
+  box-shadow: 0 10px 20px -10px rgba(46, 125, 91, 0.4);
+}
+.btn-step-next:hover {
+  background: var(--leaf-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px rgba(46, 125, 91, 0.55);
+}
+.cta-step-next {
+  background: linear-gradient(135deg, var(--rose) 0%, var(--sun-deep) 100%);
+  border: none;
+  color: #fff;
+  width: 100%;
+  padding: 18px !important;
+  font-size: 18px !important;
+  box-shadow: 0 12px 26px -12px rgba(216,136,25,.6);
+}
+.cta-step-next:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(216,136,25,.75);
+}
+
+/* ---------- SUBMIT ---------- */
+.foot{margin-top:24px;}
+.cta{
+  width:100%;font-family:var(--display);font-weight:700;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--sun-deep) 100%);
+  border:none;border-radius:14px;padding:19px;cursor:pointer;letter-spacing:.01em;
+  box-shadow:0 14px 30px -14px rgba(216,136,25,.7);transition:transform .1s,box-shadow .15s;
+}
+.cta:hover{transform:translateY(-2px);box-shadow:0 18px 36px -14px rgba(216,136,25,.85);}
+.cta:active{transform:translateY(0);}
+.cta:disabled{opacity:.7;cursor:progress;}
+.err{color:var(--rose);font-size:14px;margin-top:12px;text-align:center;min-height:18px;font-weight:600;}
+.privacy{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-top:16px;}
+.facilitator-foot{display:block;width:max-content;margin:18px auto 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);text-decoration:none;opacity:.55;border-bottom:1px dotted var(--ink-soft);padding-bottom:2px;}
+.facilitator-foot:hover{opacity:1;color:var(--leaf);border-color:var(--leaf);}
+
+/* ---------- CONFIRMATION ---------- */
+.done{display:none;text-align:center;padding:40px 20px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin-top:20px;box-shadow: 0 16px 36px -24px rgba(31,90,65,0.25);}
+.done.show{display:block;animation:rise .5s;}
+.done .big{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px);color:var(--leaf);margin:14px 0 8px;line-height:1.05;}
+.done p{color:var(--ink-soft);max-width:44ch;margin:0 auto 8px;}
+.done .seal{font-family:var(--mono);font-size:13px;color:var(--rose);border:1.5px dashed var(--rose);display:inline-block;padding:10px 18px;border-radius:10px;margin-top:18px;font-weight:700;letter-spacing:.08em;background:#FFF7F9;}
+.confetti{font-size:42px;margin:6px 0 4px;letter-spacing:.3em;}
+
+@media (max-width:480px){
+  .wrap{padding:18px 14px 60px;}
+  .hero{padding:26px 20px 24px;border-radius:18px;}
+  .topbar .admin-link{font-size:10.5px;padding:6px 10px;}
+  .brand img{height:36px;}
+  .brand .tag{display:none;}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ TOPBAR ============ -->
+<nav class="topbar">
+  <div class="brand">
+    <img src="/static/img/logo.png" alt="COMMERCE logo" onerror="this.style.display='none'" />
+    <div>
+      <div class="nm">COMMERCE</div>
+      <div class="tag">Joyful Learning Expedition</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ PROGRESS BAR ============ -->
+<div class="progress-container" id="progressContainer">
+  <div class="progress-track">
+    <div class="progress-bar-fill" id="progressBarFill"></div>
+  </div>
+  <div class="progress-steps">
+    <div class="progress-step-item" id="p-step-2" onclick="goToStep(2)">
+      <div class="step-number">1</div>
+      <div class="step-label">Identity</div>
+    </div>
+    <div class="progress-step-item" id="p-step-3" onclick="goToStep(3)">
+      <div class="step-number">2</div>
+      <div class="step-label">Altitude</div>
+    </div>
+    <div class="progress-step-item" id="p-step-4" onclick="goToStep(4)">
+      <div class="step-number">3</div>
+      <div class="step-label">Reflection</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN FORM ============ -->
+<div id="formView">
+<form id="surveyForm" novalidate>
+
+  <!-- STEP 1: WELCOME / BASE CAMP -->
+  <div class="form-step active" id="step-1">
+    <header class="hero">
+      <div class="eyebrow"><span class="dot"></span> Pre-expedition field check-in · ~4 min</div>
+      <h1>
+        <span class="word">The&nbsp;COMMERCE</span>
+        <span class="word">Expedition</span>
+      </h1>
+      <p>Before we hit the field, mark your starting position. There are no wrong answers — this is base camp, not an exam. We compare it to where you stand after the session.</p>
+      <div class="meta-row">
+        <span class="chip">School of Commerce</span>
+        <span class="chip"><b>8</b> capabilities</span>
+        <span class="chip">90-min · in person</span>
+        <span class="chip">Hands-on, on your feet</span>
+      </div>
+    </header>
+
+    <div class="kit">
+      <div class="ico">👟</div>
+      <div>
+        <div class="tag">Pack for the field</div>
+        <h3>Wear shoes you can move in.</h3>
+        <p>This session is hands-on and on-your-feet. No laptops, no slides — bring energy. Move around. Talk to each other. Joyful learning is <em>active</em> learning.</p>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button type="button" class="cta-step-next" onclick="goToStep(2)">Begin Expedition Check-In →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: LOG SIGN / IDENTITY -->
+  <div class="form-step" id="step-2">
+    <div class="step-card">
+      <section>
+        <div class="sec-head"><span class="num">00</span><h2>Sign the log</h2></div>
+        <p class="sec-sub">So we can match your before-and-after. Name and department help us tailor the room.</p>
+        <div class="id-grid">
+          <label class="fld"><span class="lab">Your name *</span><input type="text" id="name" autocomplete="name" required placeholder="e.g. Dr. A. Rao" maxlength="80"></label>
+          <label class="fld"><span class="lab">Department</span><input type="text" id="dept" required placeholder="e.g. Accounting & Finance" maxlength="120"></label>
+        </div>
+      </section>
+
+      <div class="step-nav">
+        <button type="button" class="btn-step-prev" onclick="goToStep(1)">← Back</button>
+        <button type="button" class="btn-step-next" onclick="validateAndGoToStep(3)">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: CAPABILITIES -->
+  <div class="form-step" id="step-3">
+    <div class="step-card">
+      <section>
+        <div class="sec-head"><span class="num">01</span><h2>Mark your altitude</h2></div>
+        <p class="sec-sub">For each capability, how confident are you applying it in <em>your</em> classroom right now? Tap a level from 1 (new to me) to 5 (confident).</p>
+        <div class="trail" id="trail"></div>
+      </section>
+
+      <div class="step-nav">
+        <button type="button" class="btn-step-prev" onclick="goToStep(2)">← Back</button>
+        <button type="button" class="btn-step-next" onclick="validateAndGoToStep(4)">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: GUT CALL & REFLECTION -->
+  <div class="form-step" id="step-4">
+    <div class="step-card">
+      <section>
+        <div class="sec-head"><span class="num">02</span><h2>A Reality Check</h2></div>
+        <p class="sec-sub">Of what you <em>lecture</em>, how much do students still retain a week later? Trust your instinct.</p>
+        <div class="reten">
+          <div class="readout"><span id="retOut">50</span><span>%</span></div>
+          <input type="range" id="retention" min="0" max="100" step="5" value="50" aria-label="Estimated weekly retention percentage">
+          <div class="ends"><span>0% — none of it</span><span>all of it — 100%</span></div>
+          <div class="reveal-note">★ <span><b>No peeking.</b> We reveal the research-backed answer live, in the room.</span></div>
+        </div>
+      </section>
+
+      <section style="margin-top: 32px;">
+        <div class="sec-head"><span class="num">03</span><h2>Leave it at base camp</h2></div>
+        <p class="sec-sub">Real change starts with subtraction. Be honest and specific.</p>
+        <div class="stop-frame">
+          <span class="stop-stamp">STOP</span>
+          <textarea id="stop" placeholder="One thing I will STOP doing in my classroom this year is…" maxlength="1000"></textarea>
+        </div>
+      </section>
+
+      <div class="step-nav">
+        <button type="button" class="btn-step-prev" onclick="goToStep(3)">← Back</button>
+        <button type="submit" class="btn-step-next" id="submitBtn">Lock in my starting position →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error & footer element visible on all pages when applicable -->
+  <div class="foot">
+    <div class="err" id="err"></div>
+  </div>
+</form>
+</div>
+
+<!-- ============ CONFIRMATION ============ -->
+<div class="done" id="doneView">
+  <div class="confetti">🎉</div>
+  <div class="eyebrow" style="justify-content:center;color:var(--leaf)"><span class="dot"></span> Logged</div>
+  <div class="big">You're kitted out.</div>
+  <p>Your starting position is recorded. We'll meet you in the field — and show you how far you've climbed by the end.</p>
+  <p style="margin-top:10px">Remember: <b>shoes you can move in.</b></p>
+  <div class="seal">BASE CAMP ✓ · COMMERCE EXPEDITION</div>
+</div>
+
+</div>
+
+<script>
+const CAPS = [
+  ["E","Empathy","Designing the lesson from the struggling student's chair."],
+  ["C","Creativity / Critical thinking","Borrowing methods across disciplines; questioning the default."],
+  ["M","Mindset","Framing constraints as raw material — growth and enterprise."],
+  ["O","Ownership","Acting on the classroom you have, with a bias to action."],
+  ["R","Reasoning","Modelling how to evaluate evidence — including AI's output."],
+  ["C","Curiosity","Sparking real questions, and modelling \"I don't know\" as a starting point."],
+  ["E","Engage","Turning a passive room into an active one."],
+  ["M","Metacognition","Helping students think about their own thinking."]
+];
+const scores = new Array(CAPS.length).fill(0);
+
+// Build trail
+const trail = document.getElementById('trail');
+CAPS.forEach((c, i) => {
+  const el = document.createElement('div');
+  el.className = 'station';
+  el.style.animationDelay = (i*0.05)+'s';
+  el.innerHTML = `
+    <div class="st-top">
+      <div class="marker">${c[0]}</div>
+      <div>
+        <div class="st-name">${c[1]}</div>
+        <p class="st-desc">${c[2]}</p>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="rungs" role="radiogroup" aria-label="${c[1]} confidence" data-i="${i}">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="rung" data-n="${n}" role="radio" aria-checked="false" aria-label="${n} of 5">${n}</button>`).join('')}
+      </div>
+      <div class="scale-ends"><span>New to me</span><span>Confident</span></div>
+    </div>`;
+  trail.appendChild(el);
+});
+trail.addEventListener('click', e=>{
+  const b = e.target.closest('.rung'); if(!b) return;
+  const group = b.parentElement; const i = +group.dataset.i; const n = +b.dataset.n;
+  scores[i] = n;
+  [...group.children].forEach((r,idx)=>{
+    const lvl = idx+1;
+    r.classList.toggle('on', lvl<=n);
+    r.classList.toggle('peak', lvl===n);
+    r.setAttribute('aria-checked', lvl===n ? 'true':'false');
+  });
+});
+
+// Retention slider
+const ret = document.getElementById('retention');
+const retOut = document.getElementById('retOut');
+function paintRet(){ retOut.textContent = ret.value; ret.style.setProperty('--pct', ret.value+'%'); }
+ret.addEventListener('input', paintRet); paintRet();
+
+// Step Navigation System
+let currentStep = 1;
+const totalSteps = 4;
+
+function updateProgressBar() {
+  const container = document.getElementById('progressContainer');
+  if (currentStep === 1) {
+    container.style.display = 'none';
+    return;
+  }
+  container.style.display = 'flex';
+  
+  // Update progress bar fill and step items for steps 2, 3, 4 as index 1, 2, 3
+  const fillPercent = ((currentStep - 2) / (totalSteps - 2)) * 100;
+  document.getElementById('progressBarFill').style.width = fillPercent + '%';
+  
+  for (let s = 2; s <= totalSteps; s++) {
+    const item = document.getElementById(`p-step-${s}`);
+    if (!item) continue;
+    item.classList.remove('active', 'completed');
+    if (s === currentStep) {
+      item.classList.add('active');
+    } else if (s < currentStep) {
+      item.classList.add('completed');
+    }
+  }
+}
+
+function validateStep(step) {
+  if (step === 2) {
+    const name = document.getElementById('name').value.trim();
+    const dept = document.getElementById('dept').value.trim();
+    if (!name) {
+      showError('Please add your name.');
+      document.getElementById('name').focus();
+      return false;
+    }
+    if (!dept) {
+      showError('Please add your department.');
+      document.getElementById('dept').focus();
+      return false;
+    }
+  }
+  if (step === 3) {
+    const missing = scores.filter(s=>s===0).length;
+    if (missing > 0) {
+      showError(`Please rate all 8 capabilities — ${missing} still blank.`);
+      return false;
+    }
+  }
+  return true;
+}
+
+function showError(msg) {
+  const errEl = document.getElementById('err');
+  if (errEl) {
+    errEl.textContent = msg;
+  }
+}
+
+function clearError() {
+  const errEl = document.getElementById('err');
+  if (errEl) errEl.textContent = '';
+}
+
+function goToStep(stepNumber) {
+  clearError();
+  // Validate progression if going forward
+  if (stepNumber > currentStep) {
+    for (let s = currentStep; s < stepNumber; s++) {
+      if (!validateStep(s)) return;
+    }
+  }
+  
+  // Hide current step
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  // Show target step
+  currentStep = stepNumber;
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+  
+  updateProgressBar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateAndGoToStep(stepNumber) {
+  if (validateStep(currentStep)) {
+    goToStep(stepNumber);
+  }
+}
+
+// Initial Call
+updateProgressBar();
+
+// Submit -> MongoDB via FastAPI
+const form = document.getElementById('surveyForm');
+const err = document.getElementById('err');
+form.addEventListener('submit', async e=>{
+  e.preventDefault();
+  err.textContent = '';
+  const name = document.getElementById('name').value.trim();
+  const dept = document.getElementById('dept').value.trim();
+  const missing = scores.filter(s=>s===0).length;
+  const stop = document.getElementById('stop').value.trim();
+
+  // Robust validation redirection
+  if(!name){ goToStep(2); return; }
+  if(!dept){ goToStep(2); return; }
+  if(missing>0){ goToStep(3); return; }
+  if(!stop){ err.textContent = 'One last thing — what will you stop doing?'; document.getElementById('stop').focus(); return; }
+
+  const payload = {
+    name,
+    dept,
+    scores: scores.slice(),
+    retention: +ret.value,
+    stop
+  };
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+  try{
+    const r = await fetch('/api/responses', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!r.ok) throw new Error('Save failed ('+r.status+')');
+    document.getElementById('formView').style.display='none';
+    document.getElementById('progressContainer').style.display='none';
+    document.getElementById('doneView').classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    err.textContent = "Couldn't save your response. Check your connection and try again.";
+    btn.textContent = 'Lock in my starting position →';
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

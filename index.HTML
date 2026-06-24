@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The COMMERCE Expedition — Field Check-In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+--paper:#EAEDE3;
+--card:#F5F6F0;
+--ink:#16271F;
+--ink-soft:#516256;
+--pine:#14654B;
+--pine-deep:#0C4533;
+--sage:#C2D0BC;
+--sage-line:#D6DECF;
+--coral:#E2542B;
+--coral-deep:#BE401C;
+--ochre:#B97D17;
+--display:'Bricolage Grotesque',system-ui,sans-serif;
+--body:'Inter',system-ui,sans-serif;
+--mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+margin:0;background:var(--paper);color:var(--ink);
+font-family:var(--body);line-height:1.5;
+background-image:linear-gradient(var(--sage-line) 1px,transparent 1px),linear-gradient(90deg,var(--sage-line) 1px,transparent 1px);
+background-size:26px 26px;background-position:center top;
+}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px;}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;background:var(--pine-deep);color:#EAF1EC;border-radius:18px;
+padding:30px 26px 28px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(12,69,51,.6);}
+.hero::after{content:"";position:absolute;inset:0;background:
+repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 60px);pointer-events:none;}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+color:#9FC6B3;display:flex;gap:10px;align-items:center;}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(226,84,43,.25);}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,7vw,46px);line-height:1.02;
+margin:14px 0 10px;letter-spacing:-.02em;}
+h1 .word{display:inline-block;}
+.hero p{margin:0;max-width:48ch;color:#CFE0D5;font-size:15.5px;}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.04em;background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.14);color:#DCEAE0;padding:6px 11px;border-radius:999px;}
+.chip b{color:#fff;}
+
+/* ---------- KIT NOTE ---------- */
+.kit{margin-top:14px;display:flex;gap:14px;align-items:flex-start;background:var(--card);
+border:1.5px solid var(--coral);border-left-width:6px;border-radius:12px;padding:15px 17px;}
+.kit .tag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+color:var(--coral-deep);font-weight:700;}
+.kit h3{font-family:var(--display);font-weight:700;font-size:18px;margin:3px 0 3px;}
+.kit p{margin:0;font-size:14px;color:var(--ink-soft);}
+.kit .ico{font-size:26px;line-height:1;}
+
+/* ---------- SECTIONS ---------- */
+section{margin-top:34px;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.sec-head .num{font-family:var(--mono);font-weight:700;color:var(--coral);font-size:14px;}
+.sec-head h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0;letter-spacing:-.01em;}
+.sec-sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 18px;max-width:58ch;}
+
+/* identity */
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.id-grid{grid-template-columns:1fr;}}
+label.fld{display:block;}
+.lab{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;display:block;}
+input[type=text]{width:100%;font-family:var(--body);font-size:15px;color:var(--ink);
+background:var(--card);border:1.5px solid var(--sage-line);border-radius:10px;padding:12px 13px;}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px rgba(20,101,75,.18);}
+
+/* ---------- THE TRAIL (capability stations) ---------- */
+.trail{position:relative;}
+.station{position:relative;background:var(--card);border:1.5px solid var(--sage-line);
+border-radius:14px;padding:16px 16px 18px;margin-bottom:12px;
+opacity:0;transform:translateY(10px);animation:rise .5s forwards;}
+@keyframes rise{to{opacity:1;transform:none;}}
+.st-top{display:flex;gap:13px;align-items:flex-start;}
+.marker{flex:none;width:42px;height:42px;border-radius:11px;background:var(--pine);color:#fff;
+font-family:var(--display);font-weight:800;font-size:22px;display:grid;place-items:center;
+box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);}
+.st-name{font-family:var(--display);font-weight:700;font-size:17.5px;margin:1px 0 2px;}
+.st-desc{font-size:13.5px;color:var(--ink-soft);margin:0;}
+/* meter */
+.meter{margin-top:14px;}
+.rungs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
+.rung{appearance:none;border:1.5px solid var(--sage);background:#fff;border-radius:9px;
+height:46px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:15px;color:var(--sage);
+display:grid;place-items:center;transition:transform .08s ease,background .12s ease,color .12s,border-color .12s;}
+.rung:hover{transform:translateY(-2px);}
+.rung:focus-visible{outline:3px solid var(--pine);outline-offset:2px;}
+.rung.on{background:var(--coral);border-color:var(--coral-deep);color:#fff;}
+.rung.peak{box-shadow:0 0 0 3px rgba(226,84,43,.22);}
+.scale-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;
+letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:7px;}
+
+/* ---------- RETENTION SLIDER ---------- */
+.reten{background:var(--card);border:1.5px solid var(--sage-line);border-radius:14px;padding:20px 18px;}
+.reten .readout{font-family:var(--display);font-weight:800;font-size:54px;line-height:1;color:var(--pine);
+letter-spacing:-.02em;}
+.reten .readout span{font-size:26px;color:var(--coral);}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;
+background:linear-gradient(90deg,var(--coral) 0%,var(--coral) var(--pct,0%),var(--sage) var(--pct,0%),var(--sage) 100%);
+margin:16px 0 4px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+background:#fff;border:4px solid var(--pine);cursor:pointer;box-shadow:0 4px 10px -2px rgba(12,69,51,.5);}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--pine);cursor:pointer;}
+input[type=range]:focus-visible{outline:3px solid var(--pine);outline-offset:4px;}
+.reten .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+.reveal-note{margin-top:13px;font-size:13px;color:var(--ochre);font-weight:500;display:flex;gap:8px;align-items:center;}
+.reveal-note b{font-weight:700;}
+
+/* ---------- TEXTAREA ---------- */
+textarea{width:100%;min-height:120px;resize:vertical;font-family:var(--body);font-size:15.5px;color:var(--ink);
+background:var(--card);border:1.5px solid var(--sage-line);border-radius:12px;padding:14px;line-height:1.5;}
+.stop-frame{position:relative;}
+.stop-stamp{position:absolute;top:-12px;right:14px;font-family:var(--mono);font-weight:700;font-size:11px;
+letter-spacing:.14em;background:var(--coral);color:#fff;padding:5px 10px;border-radius:7px;transform:rotate(2deg);}
+
+/* ---------- SUBMIT ---------- */
+.foot{margin-top:30px;}
+.cta{width:100%;font-family:var(--display);font-weight:700;font-size:19px;color:#fff;background:var(--coral);
+border:none;border-radius:13px;padding:18px;cursor:pointer;letter-spacing:.01em;
+box-shadow:0 12px 26px -12px rgba(226,84,43,.7);transition:transform .1s,background .15s;}
+.cta:hover{background:var(--coral-deep);transform:translateY(-2px);}
+.cta:active{transform:translateY(0);}
+.err{color:var(--coral-deep);font-size:13.5px;margin-top:12px;text-align:center;min-height:18px;font-weight:500;}
+.privacy{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:16px;}
+.facilitator-link{display:block;text-align:center;margin-top:26px;font-family:var(--mono);font-size:11px;
+letter-spacing:.1em;color:var(--ink-soft);text-decoration:none;opacity:.7;}
+.facilitator-link:hover{opacity:1;color:var(--pine);}
+
+/* ---------- CONFIRMATION ---------- */
+.done{display:none;text-align:center;padding:30px 20px;}
+.done.show{display:block;animation:rise .5s;}
+.done .big{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px);color:var(--pine);margin:16px 0 8px;}
+.done p{color:var(--ink-soft);max-width:40ch;margin:0 auto 8px;}
+.done .seal{font-family:var(--mono);font-size:13px;color:var(--coral-deep);border:1.5px dashed var(--coral);
+display:inline-block;padding:9px 16px;border-radius:10px;margin-top:18px;font-weight:700;letter-spacing:.08em;}
+
+/* ---------- RESULTS PANEL ---------- */
+.results{display:none;}
+.results.show{display:block;}
+.res-card{background:var(--card);border:1.5px solid var(--sage-line);border-radius:14px;padding:18px;margin-bottom:14px;}
+.res-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.res-row .nm{font-size:13.5px;width:150px;flex:none;}
+.res-bar{flex:1;height:18px;background:var(--sage);border-radius:6px;overflow:hidden;}
+.res-bar i{display:block;height:100%;background:var(--pine);}
+.res-row .v{font-family:var(--mono);font-weight:700;font-size:13px;width:40px;text-align:right;color:var(--pine);}
+.res-stat{font-family:var(--display);font-weight:800;font-size:40px;color:var(--coral);line-height:1;}
+.stop-list{max-height:300px;overflow:auto;}
+.stop-item{font-size:14px;border-bottom:1px solid var(--sage-line);padding:10px 2px;color:var(--ink);}
+.stop-item .who{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+.gate{background:var(--card);border:1.5px solid var(--sage-line);border-radius:14px;padding:20px;text-align:center;}
+.gate input{max-width:240px;margin:12px auto;text-align:center;}
+.mini{font-size:12px;color:var(--ink-soft);}
+.backlink{font-family:var(--mono);font-size:12px;color:var(--pine);cursor:pointer;text-decoration:underline;}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ MAIN FORM ============ -->
+<div id="formView">
+<header class="hero">
+<div class="eyebrow"><span class="dot"></span> Pre-expedition field check-in · ~4 min</div>
+<h1><span class="word">The&nbsp;COMMERCE</span> <span class="word">Expedition</span></h1>
+<p>Before we hit the field, mark your starting position. There are no wrong answers — this is base camp, not an exam. We compare it to where you stand after the session.</p>
+<div class="meta-row">
+<span class="chip">School of Commerce</span>
+<span class="chip"><b>8</b> capabilities</span>
+<span class="chip">90-min · in person</span>
+</div>
+</header>
+
+<div class="kit">
+<div class="ico">👟</div>
+<div>
+<div class="tag">Pack for the field</div>
+<h3>Wear shoes you can move in.</h3>
+<p>This session is hands-on and on-your-feet. No laptops, no slides — bring energy.</p>
+</div>
+</div>
+
+<form id="surveyForm" novalidate>
+<!-- IDENTITY -->
+<section>
+<div class="sec-head"><span class="num">00</span><h2>Sign the log</h2></div>
+<p class="sec-sub">So we can match your before-and-after. Name is optional; department helps us tailor the room.</p>
+<div class="id-grid">
+<label class="fld"><span class="lab">Name (optional)</span><input type="text" id="name" autocomplete="name" placeholder="e.g. Dr. A. Rao"></label>
+<label class="fld"><span class="lab">Department / Subject</span><input type="text" id="dept" placeholder="e.g. Accounting & Finance"></label>
+</div>
+</section>
+
+<!-- TRAIL -->
+<section>
+<div class="sec-head"><span class="num">01</span><h2>Mark your altitude</h2></div>
+<p class="sec-sub">For each capability, how confident are you applying it in <em>your</em> classroom right now? Tap a level from 1 (new to me) to 5 (confident).</p>
+<div class="trail" id="trail"></div>
+</section>
+
+<!-- RETENTION -->
+<section>
+<div class="sec-head"><span class="num">02</span><h2>A gut call</h2></div>
+<p class="sec-sub">Of what you <em>lecture</em>, how much do students still retain a week later? Trust your instinct.</p>
+<div class="reten">
+<div class="readout"><span id="retOut">50</span><span>%</span></div>
+<input type="range" id="retention" min="0" max="100" step="5" value="50" aria-label="Estimated weekly retention percentage">
+<div class="ends"><span>0% — none of it</span><span>all of it — 100%</span></div>
+<div class="reveal-note">★ <span><b>No peeking.</b> We reveal the research-backed answer live, in the room.</span></div>
+</div>
+</section>
+
+<!-- STOP -->
+<section>
+<div class="sec-head"><span class="num">03</span><h2>Leave it at base camp</h2></div>
+<p class="sec-sub">Real change starts with subtraction. Be honest and specific.</p>
+<div class="stop-frame">
+<span class="stop-stamp">STOP</span>
+<textarea id="stop" placeholder="One thing I will STOP doing in my classroom this year is…"></textarea>
+</div>
+</section>
+
+<div class="foot">
+<button type="submit" class="cta">Lock in my starting position →</button>
+<div class="err" id="err"></div>
+</div>
+</form>
+</div>
+
+<!-- ============ CONFIRMATION ============ -->
+<div class="done" id="doneView">
+<div class="eyebrow" style="justify-content:center;color:var(--pine)"><span class="dot"></span> Logged</div>
+<div class="big">You're kitted out.</div>
+<p>Your starting position is recorded. We'll meet you in the field — and show you how far you've climbed by the end.</p>
+<p class="mini" style="margin-top:10px">Remember: <b>shoes you can move in.</b></p>
+<div class="seal">BASE CAMP ✓ · COMMERCE EXPEDITION</div>
+</div>
+
+<!-- ============ RESULTS (facilitator) ============ -->
+<div class="results" id="resultsView">
+<header class="hero" style="margin-bottom:20px">
+<div class="eyebrow"><span class="dot"></span> Facilitator dashboard</div>
+<h1 style="font-size:clamp(26px,6vw,38px)">The room, right now</h1>
+</header>
+<div id="gate" class="gate">
+<p class="mini">Enter the facilitator code to view the baseline (keeps the live reveal a surprise).</p>
+<input type="text" id="code" placeholder="code">
+<div><button class="cta" style="max-width:200px;font-size:16px;padding:13px" id="codeBtn">Unlock</button></div>
+<p class="mini" id="codeErr" style="color:var(--coral-deep);margin-top:8px"></p>
+</div>
+<div id="resBody" style="display:none">
+<div class="res-card">
+<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+<div><div class="res-stat" id="countStat">0</div><div class="mini">responses in</div></div>
+<div style="text-align:right"><div class="res-stat" id="retStat" style="color:var(--pine)">—</div><div class="mini">avg. retention guess (real answer ≈ much lower)</div></div>
+</div>
+</div>
+<div class="res-card">
+<div class="lab" style="margin-bottom:12px">Average confidence by capability (1–5)</div>
+<div id="capBars"></div>
+</div>
+<div class="res-card">
+<div class="lab" style="margin-bottom:8px">What they'll STOP doing</div>
+<div class="stop-list" id="stopList"></div>
+</div>
+<span class="backlink" id="backLink">← back to survey</span>
+</div>
+</div>
+
+</div>
+
+<script>
+const CAPS = [
+["C","Curiosity","Sparking real questions, and modeling \u201CI don\u2019t know\u201D as a starting point."],
+["O","Ownership","Acting on the classroom I have, with a bias to action."],
+["M","Metacognition","Helping students think about their own thinking."],
+["M","Mindset","Framing constraints as raw material \u2014 growth and enterprise."],
+["E","Empathy","Designing the lesson from the struggling student\u2019s chair."],
+["R","Reasoning","Modeling how to evaluate evidence \u2014 including AI\u2019s output."],
+["C","Creativity / Critical thinking","Borrowing methods across disciplines; questioning the default."],
+["E","Engage","Turning a passive room into an active one."]
+];
+const FAC_CODE = "EXPEDITION";
+const scores = new Array(CAPS.length).fill(0);
+
+// build trail
+const trail = document.getElementById('trail');
+CAPS.forEach((c, i) => {
+const el = document.createElement('div');
+el.className = 'station';
+el.style.animationDelay = (i*0.05)+'s';
+el.innerHTML = `
+<div class="st-top">
+<div class="marker">${c[0]}</div>
+<div><div class="st-name">${c[1]}</div><p class="st-desc">${c[2]}</p></div>
+</div>
+<div class="meter">
+<div class="rungs" role="radiogroup" aria-label="${c[1]} confidence" data-i="${i}">
+${[1,2,3,4,5].map(n=>`<button type="button" class="rung" data-n="${n}" role="radio" aria-checked="false" aria-label="${n} of 5">${n}</button>`).join('')}
+</div>
+<div class="scale-ends"><span>New to me</span><span>Confident</span></div>
+</div>`;
+trail.appendChild(el);
+});
+trail.addEventListener('click', e=>{
+const b = e.target.closest('.rung'); if(!b) return;
+const group = b.parentElement; const i = +group.dataset.i; const n = +b.dataset.n;
+scores[i] = n;
+[...group.children].forEach((r,idx)=>{
+const lvl = idx+1;
+r.classList.toggle('on', lvl<=n);
+r.classList.toggle('peak', lvl===n);
+r.setAttribute('aria-checked', lvl===n ? 'true':'false');
+});
+});
+
+// retention
+const ret = document.getElementById('retention');
+const retOut = document.getElementById('retOut');
+function paintRet(){ retOut.textContent = ret.value; ret.style.setProperty('--pct', ret.value+'%'); }
+ret.addEventListener('input', paintRet); paintRet();
+
+// submit
+const form = document.getElementById('surveyForm');
+const err = document.getElementById('err');
+form.addEventListener('submit', async e=>{
+e.preventDefault();
+err.textContent='';
+const missing = scores.filter(s=>s===0).length;
+const stop = document.getElementById('stop').value.trim();
+if(missing>0){ err.textContent = `Please rate all 8 capabilities — ${missing} still blank.`; window.scrollTo({top:document.getElementById('trail').offsetTop-80,behavior:'smooth'}); return; }
+if(!stop){ err.textContent = 'One last thing — what will you stop doing?'; document.getElementById('stop').focus(); return; }
+
+const payload = {
+name: document.getElementById('name').value.trim() || 'Anonymous',
+dept: document.getElementById('dept').value.trim(),
+scores: scores.slice(),
+retention: +ret.value,
+stop: stop,
+ts: Date.now()
+};
+const btn = form.querySelector('.cta'); btn.textContent='Saving…'; btn.disabled=true;
+try{
+await window.storage.set(`resp:${payload.ts}_${Math.random().toString(36).slice(2,7)}`, JSON.stringify(payload), true);
+}catch(_){ /* still confirm so faculty aren't blocked */ }
+document.getElementById('formView').style.display='none';
+document.getElementById('doneView').classList.add('show');
+window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// ---- facilitator results ----
+const facLink = document.getElementById('facLink');
+const resultsView = document.getElementById('resultsView');
+const formView = document.getElementById('formView');
+if (facLink) {
+  facLink.addEventListener('click', ()=>{ formView.style.display='none'; resultsView.classList.add('show'); window.scrollTo({top:0}); });
+}
+if (document.getElementById('backLink')) {
+  document.getElementById('backLink').addEventListener('click', ()=>{ resultsView.classList.remove('show'); formView.style.display='block'; });
+}
+
+document.getElementById('codeBtn').addEventListener('click', unlock);
+document.getElementById('code').addEventListener('keydown', e=>{ if(e.key==='Enter') unlock(); });
+async function unlock(){
+const v = document.getElementById('code').value.trim().toUpperCase();
+if(v!==FAC_CODE){ document.getElementById('codeErr').textContent='That code doesn\u2019t match.'; return; }
+document.getElementById('gate').style.display='none';
+document.getElementById('resBody').style.display='block';
+await loadResults();
+}
+async function loadResults(){
+let keys=[];
+try{ const r = await window.storage.list('resp:', true); keys = (r&&r.keys)||[]; }catch(_){}
+const rows=[];
+for(const k of keys){
+try{ const g = await window.storage.get(k, true); if(g&&g.value) rows.push(JSON.parse(g.value)); }catch(_){}
+}
+document.getElementById('countStat').textContent = rows.length;
+if(!rows.length){ document.getElementById('stopList').innerHTML='<p class="mini">No responses yet. Share the link and they\u2019ll appear here.</p>'; return; }
+const avgRet = Math.round(rows.reduce((a,b)=>a+(b.retention||0),0)/rows.length);
+document.getElementById('retStat').textContent = avgRet+'%';
+// per-capability averages
+const bars = CAPS.map((c,i)=>{
+const vals = rows.map(r=>r.scores[i]).filter(v=>v>0);
+const avg = vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length):0;
+return `<div class="res-row"><span class="nm">${c[0]} · ${c[1].split(' ')[0]}</span>
+<span class="res-bar"><i style="width:${(avg/5*100).toFixed(0)}%"></i></span>
+<span class="v">${avg.toFixed(1)}</span></div>`;
+}).join('');
+document.getElementById('capBars').innerHTML = bars;
+// stop list (newest first)
+rows.sort((a,b)=>b.ts-a.ts);
+document.getElementById('stopList').innerHTML = rows.map(r=>
+`<div class="stop-item">${escapeHtml(r.stop||'')}<div class="who">— ${escapeHtml(r.name)}${r.dept? ' · '+escapeHtml(r.dept):''}</div></div>`).join('');
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+</script>
+</body>
+</html>
