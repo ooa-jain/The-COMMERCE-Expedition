@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>Cohort Analysis — COMMERCE Expedition</title>
+<link rel="icon" type="image/png" href="/static/img/logo.png" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --paper:#F4F1E8;
+  --card:#FBF8EE;
+  --card-2:#FFFAE7;
+  --ink:#1C2A22;
+  --ink-soft:#52635A;
+  --leaf:#2E7D5B;
+  --leaf-deep:#1F5A41;
+  --sun:#F2A93B;
+  --sun-deep:#D88819;
+  --rose:#E94B6A;
+  --rose-deep:#C8324E;
+  --sky:#3A8DCB;
+  --sky-deep:#286EA6;
+  --grape:#7E5BD9;
+  --line:#E2DCC8;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{font-size:16px;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5;
+  background-image:
+    linear-gradient(rgba(46, 125, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 125, 91, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center top;
+  min-height: 100vh;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(242,169,59,0.05) 0%, rgba(46,125,91,0.01) 75%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 22px 80px;position: relative;z-index: 1;}
+
+/* ---------- MOBILE NAV ---------- */
+.mobile-nav{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--card);
+  border-top:1.5px solid var(--line);
+  padding:8px 12px;
+  z-index:200;
+  box-shadow:0 -8px 24px rgba(31,90,65,.15);
+}
+.mobile-nav-inner{
+  display:flex;
+  justify-content:space-around;
+  gap:4px;
+}
+.mobile-nav-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:8px 12px;
+  border:none;
+  background:transparent;
+  color:var(--ink-soft);
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:12px;
+  transition:all .15s;
+  flex:1;
+}
+.mobile-nav-btn.active{color:var(--leaf);background:rgba(46,125,91,.1);}
+.mobile-nav-btn svg{width:22px;height:22px;}
+.hamburger-btn{
+  display:none;
+  background:transparent;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  cursor:pointer;
+  color:var(--ink);
+  transition:all .15s;
+}
+.hamburger-btn:hover{background:var(--card);border-color:var(--leaf);}
+
+/* ---------- TOPBAR ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand img{height:42px;}
+.brand .nm{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;}
+.brand .nm span{color:var(--rose);}
+.brand .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn-pill{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-decoration:none;
+  border:1.5px solid var(--line);padding:8px 12px;border-radius:99px;background:var(--card);color:var(--ink-soft);
+  display:inline-flex;align-items:center;gap:6px;
+  transition: all 0.15s ease-in-out;
+}
+.btn-pill:hover{color:var(--leaf);border-color:var(--leaf);transform:translateY(-1px);}
+
+/* ---------- HERO STRIP ---------- */
+.hero{
+  background:linear-gradient(135deg,var(--leaf-deep),var(--leaf) 60%,var(--sky));
+  color:#F4FBF6;border-radius:20px;padding:24px 26px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  box-shadow:0 24px 50px -28px rgba(31,90,65,.4);
+}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(20px,4vw,30px);margin:0 0 4px;letter-spacing:-.01em;}
+.hero p{margin:0;color:#DAEEDF;font-size:14px;}
+.hero .live{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#FFE2A1;}
+.hero .live .dot{width:9px;height:9px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgba(242,169,59,.3);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+
+/* ---------- STATS GRID ---------- */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr);gap:10px;}}
+.stat{
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+  position:relative;
+  overflow:hidden;
+}
+.stat:hover{transform:translateY(-2px);box-shadow:0 12px 24px -14px rgba(31,90,65,.35);}
+.stat .sparkline{position:absolute;bottom:0;left:0;right:0;height:30px;opacity:.3;}
+.stat .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;display:block;}
+.stat .val{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.1;margin-top:4px;letter-spacing:-.02em;}
+.stat .val.leaf{color:var(--leaf);}
+.stat .val.rose{color:var(--rose);}
+.stat .val.sun{color:var(--sun-deep);}
+.stat .val.sky{color:var(--sky);}
+.stat .val.grape{color:var(--grape);}
+.stat .val.mixed{
+  background:linear-gradient(135deg,var(--leaf),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.stat .sub{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+.stat .trend{
+  position:absolute;top:12px;right:12px;
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  padding:3px 6px;border-radius:6px;
+}
+.stat .trend.up{background:rgba(46,125,91,.12);color:var(--leaf);}
+.stat .trend.down{background:rgba(233,75,106,.12);color:var(--rose);}
+
+/* ---------- SECTION TOGGLES ---------- */
+.section-panel{display:none;}
+.section-panel.active{display:block;}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;margin-bottom:14px;
+  border-bottom:2px solid var(--line);
+}
+.section-header h2{font-family:var(--display);font-weight:700;font-size:18px;margin:0;}
+.section-header .actions{display:flex;gap:8px;}
+
+/* ---------- CHARTS ROW ---------- */
+.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;}
+@media(max-width:1100px){.charts-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 16px 14px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+  position:relative;
+}
+.chart-card h3{font-family:var(--display);font-weight:700;font-size:14px;margin:0 0 8px;letter-spacing:-.01em;}
+.chart-card .hint{font-size:11px;color:var(--ink-soft);margin:0 0 10px;}
+.chart-wrap{position:relative;height:280px;display:flex;align-items:center;justify-content:center;}
+@media(max-width:600px){.chart-wrap{height:240px;}}
+.chart-empty{
+  position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-soft);font-size:13px;text-align:center;padding:0 20px;
+}
+.chart-card .chart-actions{
+  position:absolute;top:14px;right:14px;
+  display:flex;gap:4px;
+}
+.chart-card .chart-actions button{
+  background:transparent;border:1px solid var(--line);
+  border-radius:6px;padding:4px 8px;
+  font-family:var(--mono);font-size:10px;color:var(--ink-soft);
+  cursor:pointer;transition:all .15s;
+}
+.chart-card .chart-actions button:hover{background:var(--card-2);border-color:var(--leaf);color:var(--leaf);}
+
+/* ---------- ANALYTICS INSIGHTS ---------- */
+.insights-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;margin-bottom:20px;}
+.insight-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.insight-card h4{font-family:var(--display);font-weight:700;font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+.insight-card h4 .icon{font-size:18px;}
+.insight-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line);
+}
+.insight-item:last-child{border-bottom:none;}
+.insight-item .label{font-size:13px;color:var(--ink-soft);}
+.insight-item .value{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--leaf);}
+.insight-item .value.negative{color:var(--rose);}
+.insight-item .value.neutral{color:var(--sun-deep);}
+.insight-bar{
+  height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px;
+}
+.insight-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+
+/* ---------- FILTER BAR ---------- */
+.filterbar{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:18px;margin-bottom:18px;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.filterbar.collapsed{
+  padding:12px 18px;
+  cursor:pointer;
+}
+.filterbar.collapsed .filter-content{display:none;}
+.filterbar.collapsed .filter-toggle-icon{transform:rotate(-90deg);}
+.filterbar h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;}
+.filter-toggle-icon{transition:transform .2s;display:inline-block;}
+.filt-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:12px 14px;
+}
+@media(max-width:600px){.filt-grid{grid-template-columns:1fr;}}
+.filt-grid label{display:block;}
+.filt-grid .lab{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+.filt-grid input, .filt-grid select{
+  width:100%;font-family:var(--body);font-size:14px;color:var(--ink);
+  background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:10px 11px;
+  margin-top:4px;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  appearance:none;
+}
+.filt-grid input:focus, .filt-grid select:focus{outline:none;border-color:var(--leaf);}
+
+.filt-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+  align-items:center;
+}
+.filt-actions .btn{
+  font-family:var(--display);font-weight:600;font-size:14px;border-radius:10px;padding:11px 18px;
+  border:none;cursor:pointer;letter-spacing:.01em;
+  transition:all .15s ease-in-out;
+}
+.filt-actions .apply{background:var(--leaf);color:#fff;}
+.filt-actions .apply:hover{background:var(--leaf-deep);transform:translateY(-1px);}
+.filt-actions .reset{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line);}
+.filt-actions .reset:hover{border-color:var(--rose);color:var(--rose);transform:translateY(-1px);}
+.filt-actions .export{background:var(--sky);color:#fff;}
+.filt-actions .export:hover{background:var(--sky-deep);transform:translateY(-1px);}
+
+/* ---------- CHIPS (active filters) ---------- */
+.active-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.active-filters .chip{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;
+  background:#FFF1D4;color:#7A5210;border:1.5px solid #F2D89C;
+  padding:5px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;
+  cursor:pointer;
+  transition:all .12s ease-in-out;
+}
+.active-filters .chip:hover{background:#FBE0AA;border-color:#E3BC5F;}
+.active-filters .chip b{color:#3A2A05;}
+.active-filters .chip .close{font-weight:700;color:var(--rose);}
+
+/* ---------- RESPONSES TABLE ---------- */
+.tbl-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 8px 18px -14px rgba(31,90,65,.2);
+}
+.tbl-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1.5px solid var(--line);flex-wrap:wrap;gap:8px;}
+.tbl-head h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0;}
+.tbl-head .count{font-family:var(--mono);font-size:12px;color:var(--ink-soft);}
+.tbl-scroll{overflow-x:auto;max-height:65vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:700px;}
+@media(max-width:768px){
+  table{font-size:12px;min-width:600px;}
+}
+thead th{
+  position:sticky;top:0;background:var(--card);z-index:10;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);text-align:left;padding:12px 10px;border-bottom:1.5px solid var(--line);
+  font-weight:700;cursor:pointer;user-select:none;white-space:nowrap;
+}
+thead th:hover{color:var(--leaf);}
+thead th .arr{color:var(--leaf);font-size:11px;margin-left:3px;}
+tbody td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr{cursor:pointer;transition:background .15s;}
+tbody tr:hover{background:#FFFAE7;}
+tbody tr:last-child td{border-bottom:none;}
+.cell-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--leaf),var(--sky));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--display);font-size:13px;flex-shrink:0;}
+.cell-name{font-weight:600;}
+.cell-dept{color:var(--ink-soft);font-size:12px;}
+.cell-stop{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);font-size:12px;}
+@media(max-width:768px){
+  .cell-stop{max-width:160px;}
+}
+.scores-summary{display:flex;align-items:center;gap:5px;}
+.scores-summary .avg-num{font-family:var(--mono);font-weight:700;font-size:12px;color:var(--leaf);}
+.scores-summary .stars{color:var(--sun);font-size:11px;}
+.dept-pill{
+  display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.05em;
+  background:#E8F1EC;color:var(--leaf-deep);
+  padding:3px 8px;border-radius:99px;border:1px solid #C8DDD2;white-space:nowrap;
+}
+.dept-pill.blank{background:#F0EAD8;color:var(--ink-soft);border-color:var(--line);}
+
+/* Retention progress bar in table */
+.ret-bar-wrap{display:flex;align-items:center;gap:8px;}
+.ret-bar{width:60px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex-shrink:0;}
+.ret-bar-fill{height:100%;border-radius:3px;transition:width .3s;}
+.ret-bar-fill.hi{background:var(--leaf);}
+.ret-bar-fill.mid{background:var(--sun);}
+.ret-bar-fill.lo{background:var(--rose);}
+
+/* ---------- EMPTY STATE ---------- */
+.empty{padding:40px 20px;text-align:center;color:var(--ink-soft);}
+.empty .icon{font-size:36px;margin-bottom:8px;}
+
+/* ---------- PAGINATION ---------- */
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1.5px solid var(--line);flex-wrap:wrap;}
+.pager .info{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+.pager button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  background:var(--card);border:1.5px solid var(--line);color:var(--ink-soft);
+  padding:7px 12px;border-radius:99px;cursor:pointer;
+  transition:all .15s ease-in-out;
+  touch-action:manipulation;
+}
+.pager button:hover{border-color:var(--leaf);color:var(--leaf);}
+.pager button:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------- DETAILS MODAL ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(28,42,34,0.5);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;z-index:300;
+  padding:16px;
+}
+.modal-backdrop.show{display:flex;animation:modalFadeIn .25s forwards;}
+.modal-card{
+  background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+  width:100%;max-width:900px;max-height:92vh;overflow-y:auto;
+  box-shadow:0 24px 60px -15px rgba(28,42,34,.35);
+  position:relative;display:flex;flex-direction:column;
+  animation:modalSlideUp .3s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+@keyframes modalFadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes modalSlideUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+.modal-header{
+  padding:20px 24px 16px;border-bottom:1.5px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  position:sticky;top:0;background:var(--card);z-index:10;
+}
+.modal-header .user-info{display:flex;align-items:center;gap:12px;}
+.modal-header .avatar{
+  width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--leaf-deep),var(--sky-deep));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--display);font-size:17px;
+  box-shadow:0 4px 10px rgba(46,125,91,.25);
+}
+.modal-header .name-section h2{font-family:var(--display);font-size:20px;margin:0 0 2px;letter-spacing:-.01em;}
+.modal-header .name-section .dept-meta{font-size:13px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.modal-header .close-btn{
+  background:transparent;border:none;font-size:24px;color:var(--ink-soft);cursor:pointer;
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  transition:all .15s;flex-shrink:0;
+}
+.modal-header .close-btn:hover{background:rgba(233,75,106,.1);color:var(--rose);}
+
+.modal-body{
+  padding:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;
+}
+@media(max-width:768px){
+  .modal-body{grid-template-columns:1fr;padding:16px;gap:16px;}
+}
+
+.modal-section-title{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:12px;display:block;font-weight:700;
+}
+
+/* Capability Scores list inside modal */
+.modal-caps{display:flex;flex-direction:column;gap:10px;}
+.modal-cap-row{
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
+}
+.modal-cap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.modal-cap-name{font-family:var(--display);font-weight:700;font-size:14px;}
+.modal-cap-score{font-family:var(--mono);font-weight:700;font-size:13px;}
+.modal-cap-score.hi{color:var(--leaf);}
+.modal-cap-score.mid{color:var(--sun-deep);}
+.modal-cap-score.lo{color:var(--rose);}
+.modal-cap-desc{font-size:11px;color:var(--ink-soft);line-height:1.4;margin:0 0 6px;}
+.modal-cap-bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;}
+.modal-cap-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.modal-cap-bar-fill.hi{background:var(--leaf);}
+.modal-cap-bar-fill.mid{background:var(--sun);}
+.modal-cap-bar-fill.lo{background:var(--rose);}
+
+/* Right column items inside modal */
+.modal-details-right{display:flex;flex-direction:column;gap:18px;}
+.modal-retention-box{
+  background:linear-gradient(180deg,#fff 0%,#FFFAE7 100%);
+  border:1.5px solid var(--line);border-radius:16px;padding:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.modal-retention-box .text-side{flex:1;}
+.modal-retention-box h4{margin:0 0 3px;font-family:var(--display);font-size:15px;font-weight:700;}
+.modal-retention-box p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.4;}
+.modal-retention-visual{position:relative;width:70px;height:70px;flex-shrink:0;}
+.modal-retention-circle{transform:rotate(-90deg);width:70px;height:70px;}
+.modal-retention-circle circle{fill:none;stroke-width:6;}
+.modal-retention-circle .bg{stroke:var(--line);}
+.modal-retention-circle .fg{stroke:var(--leaf);stroke-dasharray:200;stroke-dashoffset:200;stroke-linecap:round;transition:stroke-dashoffset .6s ease-out;}
+.modal-retention-label{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:16px;color:var(--leaf);}
+
+.modal-stop-box{
+  background:#fff;border:1.5px dashed var(--rose);border-left:6px solid var(--rose);
+  border-radius:14px;padding:16px;position:relative;
+  box-shadow:0 4px 12px rgba(233,75,106,.06);
+}
+.modal-stop-box .stamp{
+  position:absolute;top:-9px;right:12px;font-family:var(--mono);font-weight:700;
+  font-size:9px;letter-spacing:.14em;background:var(--rose);color:#fff;
+  padding:3px 7px;border-radius:5px;transform:rotate(3deg);
+  box-shadow:0 3px 6px rgba(233,75,106,.3);
+}
+.modal-stop-text{font-family:var(--body);font-size:13px;color:var(--ink);line-height:1.5;white-space:pre-wrap;margin:3px 0 0;}
+
+/* ---------- MOBILE RESPONSIVE ---------- */
+@media(max-width:768px){
+  .wrap{padding:14px 12px 90px;}
+  .topbar{margin-bottom:12px;}
+  .hero{padding:16px 18px;border-radius:14px;}
+  .topbar-actions .btn-pill span.txt{display:none;}
+  .hamburger-btn{display:flex;}
+  .mobile-nav{display:block;}
+  .tbl-scroll{max-height:50vh;}
+  .modal-card{max-height:95vh;border-radius:16px;}
+  .modal-header{padding:14px 16px;}
+  .modal-header .avatar{width:42px;height:42px;font-size:15px;}
+  .modal-header .name-section h2{font-size:17px;}
+}
+
+@media(max-width:480px){
+  .wrap{padding:10px 10px 95px;}
+  .hero{border-radius:12px;padding:14px 14px;}
+  .stat{padding:12px 10px;border-radius:12px;}
+  .stat .val{font-size:28px;}
+  .chart-card{border-radius:12px;padding:14px 12px 10px;}
+  .tbl-card{border-radius:12px;}
+  .filterbar{border-radius:12px;padding:14px;}
+  .pager button{padding:6px 10px;font-size:10px;}
+}
+
+/* ---------- SCROLLBAR STYLING ---------- */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--paper);border-radius:4px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-soft);}
+
+/* ---------- TOOLTIP ---------- */
+.tooltip{
+  position:fixed;
+  background:var(--ink);
+  color:#fff;
+  padding:8px 12px;
+  border-radius:8px;
+  font-family:var(--mono);
+  font-size:11px;
+  pointer-events:none;
+  z-index:500;
+  max-width:200px;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+  display:none;
+}
+.tooltip.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TOPBAR ============ -->
+  <div class="topbar">
+    <div class="brand">
+      <img src="/static/img/logo.png" alt="logo" onerror="this.style.display='none'">
+      <div>
+        <div class="nm">COMMERCE</div>
+        <div class="tag">Cohort Analysis</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn-pill" href="/"><span class="txt">Fill Check-In</span> ↗</a>
+    </div>
+  </div>
+
+  <!-- ============ HERO STRIP ============ -->
+  <div class="hero">
+    <div>
+      <h1>The Cohort Expedition Dashboard</h1>
+      <p>Interactive analytics: capability distribution, retention trends, and concrete commitments. Cross-filter across all views.</p>
+    </div>
+    <div class="live"><span class="dot"></span> Live</div>
+  </div>
+
+  <!-- ============ STATS ============ -->
+  <div class="stats">
+    <div class="stat">
+      <span class="lab">Total Responses</span>
+      <div class="val leaf" id="statTotal">0</div>
+      <div class="sub">Faculty completed</div>
+    </div>
+    <div class="stat">
+      <span class="lab">Avg. Retention</span>
+      <div class="val rose" id="statRet">—</div>
+      <div class="sub">Self-estimated %</div>
+    </div>
+    <div class="stat">
+      <span class="lab">Departments</span>
+      <div class="val sun" id="statDept">0</div>
+      <div class="sub">Active this period</div>
+    </div>
+    <div class="stat">
+      <span class="lab">Avg. Confidence</span>
+      <div class="val sky" id="statAvgConf">—</div>
+      <div class="sub">Score (1–5)</div>
+    </div>
+    <div class="stat">
+      <span class="lab">High Retention</span>
+      <div class="val grape" id="statHighRet">0</div>
+      <div class="sub">≥70% confidence</div>
+    </div>
+    <div class="stat">
+      <span class="lab">Completion Rate</span>
+      <div class="val mixed" id="statCompletion">—</div>
+      <div class="sub">Responses per dept</div>
+    </div>
+  </div>
+
+  <!-- ============ CHARTS ROW ============ -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-actions">
+        <button onclick="toggleChartView('dept', 'bar')" title="Bar View">▤</button>
+        <button onclick="toggleChartView('dept', 'pie')" title="Pie View">◐</button>
+      </div>
+      <h3>Department Distribution</h3>
+      <p class="hint">Click a segment to cross-filter all dashboard views.</p>
+      <div class="chart-wrap">
+        <canvas id="deptChart"></canvas>
+        <div class="chart-empty" id="deptChartEmpty" style="display:none">No data yet.</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-actions">
+        <button onclick="toggleChartView('retention', 'bar')" title="Bar">▤</button>
+        <button onclick="toggleChartView('retention', 'line')" title="Line">⌓</button>
+      </div>
+      <h3>Retention Distribution</h3>
+      <p class="hint">Self-reported retention estimates by range.</p>
+      <div class="chart-wrap">
+        <canvas id="retentionChart"></canvas>
+        <div class="chart-empty" id="retentionChartEmpty" style="display:none">No data yet.</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Capability Altitude Profile</h3>
+      <p class="hint">Radar Chart comparing dept vs cohort average.</p>
+      <div class="chart-wrap">
+        <canvas id="radarChart"></canvas>
+        <div class="chart-empty" id="radarChartEmpty" style="display:none">No data yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TIMELINE CHART ============ -->
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div class="chart-actions">
+      <button onclick="toggleChartView('timeline', 'line')" title="Line">⌓</button>
+      <button onclick="toggleChartView('timeline', 'bar')" title="Bar">▤</button>
+    </div>
+    <h3>Submissions Over Time</h3>
+    <p class="hint">Daily/weekly submission trends. Drag to zoom, scroll to pan.</p>
+    <div class="chart-wrap" style="height:220px;">
+      <canvas id="timelineChart"></canvas>
+      <div class="chart-empty" id="timelineChartEmpty" style="display:none">No timeline data yet.</div>
+    </div>
+  </div>
+
+  <!-- ============ ANALYTICS INSIGHTS ============ -->
+  <div class="insights-row">
+    <div class="insight-card">
+      <h4><span class="icon">📊</span> Capability Breakdown</h4>
+      <div id="capBreakdown"></div>
+    </div>
+    <div class="insight-card">
+      <h4><span class="icon">🎯</span> Top Departments</h4>
+      <div id="topDepts"></div>
+    </div>
+    <div class="insight-card">
+      <h4><span class="icon">⚡</span> Key Metrics</h4>
+      <div class="insight-item">
+        <span class="label">Median Retention</span>
+        <span class="value" id="medRetention">—</span>
+      </div>
+      <div class="insight-item">
+        <span class="label">Score Std. Dev.</span>
+        <span class="value neutral" id="scoreStdDev">—</span>
+      </div>
+      <div class="insight-item">
+        <span class="label">Latest Submission</span>
+        <span class="value" id="latestSub">—</span>
+      </div>
+      <div class="insight-item">
+        <span class="label">Response Rate</span>
+        <span class="value" id="responseRate">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FILTER BAR ============ -->
+  <form class="filterbar" id="filterForm" onsubmit="event.preventDefault(); applyFilters();">
+    <h3>
+      <span class="filter-toggle-icon" onclick="toggleFilterBar()">▾</span>
+      Filters & Analytics
+    </h3>
+    <div class="filter-content">
+      <div class="filt-grid">
+        <label><span class="lab">Search Name / Stop</span>
+          <input type="text" id="fSearch" placeholder="Type keyword..." oninput="debouncedFilter()">
+        </label>
+        <label><span class="lab">Department</span>
+          <select id="fDept" onchange="onDeptSelect(this.value)"><option value="">All departments</option></select>
+        </label>
+        <label><span class="lab">Min retention %</span>
+          <input type="number" id="fMinRet" min="0" max="100" placeholder="0–100" oninput="debouncedFilter()">
+        </label>
+        <label><span class="lab">Max retention %</span>
+          <input type="number" id="fMaxRet" min="0" max="100" placeholder="0–100" oninput="debouncedFilter()">
+        </label>
+        <label><span class="lab">Min confidence</span>
+          <input type="number" id="fMinScore" min="1" max="5" step="0.1" placeholder="1.0–5.0" oninput="debouncedFilter()">
+        </label>
+        <label><span class="lab">Date range</span>
+          <input type="date" id="fDateFrom" onchange="applyFilters()"> –
+          <input type="date" id="fDateTo" onchange="applyFilters()" style="margin-top:4px;">
+        </label>
+      </div>
+      <div class="filt-actions">
+        <button class="btn reset" type="button" onclick="resetFilters()">↺ Reset</button>
+        <button class="btn export" type="button" onclick="exportCSV()">↓ Export CSV</button>
+        <span id="filterCount" style="font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:auto;"></span>
+      </div>
+      <div class="active-filters" id="activeFilters" style="display:none"></div>
+    </div>
+  </form>
+
+  <!-- ============ RESPONSES TABLE ============ -->
+  <div class="tbl-card">
+    <div class="tbl-head">
+      <h3>Participant Checklist</h3>
+      <span class="count" id="rowCount">0 loaded</span>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="name">Name <span class="arr" id="arr-name"></span></th>
+            <th data-sort="dept">Department <span class="arr" id="arr-dept"></span></th>
+            <th data-sort="retention">Retention <span class="arr" id="arr-retention"></span></th>
+            <th data-sort="avg_score">Confidence <span class="arr" id="arr-avg_score"></span></th>
+            <th>STOP Commitment</th>
+            <th data-sort="created_at">When <span class="arr" id="arr-created_at"></span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <div class="info" id="pageInfo">Page 1</div>
+      <div style="display:flex;gap:6px">
+        <button onclick="prevPage()" id="prevBtn">← Prev</button>
+        <button onclick="nextPage()" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mobile-nav-btn active" data-section="overview" onclick="switchSection('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="mobile-nav-btn" data-section="charts" onclick="switchSection('charts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Charts
+    </button>
+    <button class="mobile-nav-btn" data-section="analytics" onclick="switchSection('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21H3V3"/><path d="M21 9l-6 6-3-3-6 6"/></svg>
+      Analytics
+    </button>
+    <button class="mobile-nav-btn" data-section="table" onclick="switchSection('table')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+      Table
+    </button>
+  </div>
+</nav>
+
+<!-- ============ TOOLTIP ============ -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- ============ RESPONDENT DETAILS MODAL ============ -->
+<div class="modal-backdrop" id="detailsModal" onclick="closeDetailsModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="user-info">
+        <div class="avatar" id="mAvatar">AA</div>
+        <div class="name-section">
+          <h2 id="mName">Dr. Jane Doe</h2>
+          <div class="dept-meta">
+            <span class="dept-pill" id="mDept">Computer Science</span>
+            <span style="color:var(--line)">|</span>
+            <span id="mDate" style="font-family:var(--mono);font-size:11.5px">June 29, 2026</span>
+          </div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeDetailsModal(event)">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Left side: Capability scores -->
+      <div>
+        <span class="modal-section-title">Expedition Altitude (Confidence 1–5)</span>
+        <div class="modal-caps" id="mCapsList"></div>
+      </div>
+      <!-- Right side: Retention guess & Stop commitment -->
+      <div class="modal-details-right">
+        <div>
+          <span class="modal-section-title">Instinctive Reality Check</span>
+          <div class="modal-retention-box">
+            <div class="text-side">
+              <h4>Estimated Student Retention</h4>
+              <p>Self-reported estimate of how much lecture material students retain one week later.</p>
+            </div>
+            <div class="modal-retention-visual">
+              <svg class="modal-retention-circle">
+                <circle class="bg" cx="37.5" cy="37.5" r="30"></circle>
+                <circle class="fg" id="mRetCircle" cx="37.5" cy="37.5" r="30"></circle>
+              </svg>
+              <div class="modal-retention-label" id="mRetPercent">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="modal-section-title">Commitment at Base Camp</span>
+          <div class="modal-stop-box">
+            <span class="stamp">STOP</span>
+            <p class="modal-stop-text" id="mStopText">One thing I will STOP doing in my classroom is...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Capability configurations
+const CAPS = [
+  ["E","Empathy","Designing the lesson from the struggling student's chair."],
+  ["C","Creativity / Critical thinking","Borrowing methods across disciplines; questioning the default."],
+  ["M","Mindset","Framing constraints as raw material — growth and enterprise."],
+  ["O","Ownership","Acting on the classroom you have, with a bias to action."],
+  ["R","Reasoning","Modelling how to evaluate evidence — including AI's output."],
+  ["C","Curiosity","Sparking real questions, and modelling \"I don't know\" as a starting point."],
+  ["E","Engage","Turning a passive room into an active one."],
+  ["M","Metacognition","Helping students think about their own thinking."]
+];
+
+const COLORS = {
+  leaf: "#2E7D5B", leafAlpha: "rgba(46, 125, 91, 0.15)",
+  sun: "#F2A93B", sunAlpha: "rgba(242, 169, 59, 0.15)",
+  rose: "#E94B6A", roseAlpha: "rgba(233, 75, 106, 0.15)",
+  sky: "#3A8DCB", skyAlpha: "rgba(58, 141, 203, 0.15)",
+  grape: "#7E5BD9", grapeAlpha: "rgba(126, 91, 217, 0.15)",
+  line: "#E2DCC8"
+};
+
+const PIE_PALETTE = [
+  "#2E7D5B","#F2A93B","#3A8DCB","#E94B6A","#7E5BD9","#D88819",
+  "#1F5A41","#F4B860","#286EA6","#BE401C","#5A3FB3","#C49B2A",
+  "#5BA68A","#E96B5F","#9CC9E6","#A77BDA"
+];
+
+const store = {
+  allResponses: [],
+  filteredResponses: [],
+  departments: [],
+  selectedDept: "",
+  searchQuery: "",
+  minRet: null,
+  maxRet: null,
+  minScore: null,
+  maxScore: null,
+  dateFrom: null,
+  dateTo: null,
+  sortBy: "created_at",
+  sortDir: "desc",
+  page: 1,
+  limit: 25,
+  charts: { dept: null, radar: null, retention: null, timeline: null },
+  chartViews: { dept: 'bar', retention: 'line', timeline: 'line' },
+  filterDebounce: null
+};
+
+// Register Chart.js plugins
+Chart.register(ChartDataLabels);
+
+function escapeHtml(s) {
+  return (s || '').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0 || !parts[0]) return "??";
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function debouncedFilter() {
+  clearTimeout(store.filterDebounce);
+  store.filterDebounce = setTimeout(applyFilters, 300);
+}
+
+// Fetch all data
+async function loadData() {
+  try {
+    const r = await fetch('/api/public/responses');
+    if (!r.ok) throw new Error("Failed to load");
+    const data = await r.json();
+
+    store.allResponses = data.map(item => {
+      const scores = item.scores || [];
+      const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+      return { ...item, avg_score: avg };
+    });
+
+    const deptsMap = {};
+    store.allResponses.forEach(item => {
+      if (item.dept) deptsMap[item.dept] = (deptsMap[item.dept] || 0) + 1;
+    });
+    store.departments = Object.entries(deptsMap).sort((a,b) => b[1] - a[1]).map(e => e[0]);
+    populateDeptDropdown();
+    applyFilters();
+  } catch (err) {
+    console.error(err);
+    document.getElementById('rows').innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">⚠️</div>Unable to load. Please reload.</div></td></tr>`;
+  }
+}
+
+function populateDeptDropdown() {
+  const sel = document.getElementById('fDept');
+  sel.innerHTML = '<option value="">All departments</option>' +
+    store.departments.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+}
+
+// Main filter engine
+function applyFilters() {
+  store.searchQuery = document.getElementById('fSearch').value.toLowerCase().trim();
+  store.minRet = document.getElementById('fMinRet').value;
+  store.maxRet = document.getElementById('fMaxRet').value;
+  store.minScore = document.getElementById('fMinScore').value;
+  store.maxScore = null; // not implemented in UI but kept for extensibility
+  store.dateFrom = document.getElementById('fDateFrom').value;
+  store.dateTo = document.getElementById('fDateTo').value;
+
+  store.filteredResponses = store.allResponses.filter(item => {
+    if (store.selectedDept && item.dept !== store.selectedDept) return false;
+
+    if (store.searchQuery) {
+      const name = (item.name || '').toLowerCase();
+      const stop = (item.stop || '').toLowerCase();
+      const dept = (item.dept || '').toLowerCase();
+      if (!name.includes(store.searchQuery) && !stop.includes(store.searchQuery) && !dept.includes(store.searchQuery)) return false;
+    }
+
+    if (store.minRet !== '' && store.minRet !== null && item.retention < +store.minRet) return false;
+    if (store.maxRet !== '' && store.maxRet !== null && item.retention > +store.maxRet) return false;
+    if (store.minScore !== '' && store.minScore !== null && item.avg_score < +store.minScore) return false;
+
+    // Date range filter
+    if (store.dateFrom) {
+      const d = new Date(item.created_at);
+      if (d < new Date(store.dateFrom)) return false;
+    }
+    if (store.dateTo) {
+      const d = new Date(item.created_at);
+      const end = new Date(store.dateTo);
+      end.setHours(23,59,59,999);
+      if (d > end) return false;
+    }
+
+    return true;
+  });
+
+  sortData();
+  store.page = 1;
+  renderAll();
+}
+
+function sortData() {
+  const col = store.sortBy;
+  const dir = store.sortDir === "asc" ? 1 : -1;
+  store.filteredResponses.sort((a, b) => {
+    let vA = a[col], vB = b[col];
+    if (col === "created_at") { vA = new Date(vA); vB = new Date(vB); }
+    else if (typeof vA === 'string') { vA = vA.toLowerCase(); vB = vB.toLowerCase(); }
+    if (vA < vB) return -1 * dir;
+    if (vA > vB) return 1 * dir;
+    return 0;
+  });
+}
+
+function renderAll() {
+  renderKPIs();
+  renderCharts();
+  renderTable();
+  renderInsights();
+  renderActiveFilters();
+}
+
+// ──── KPI CARDS ────
+function renderKPIs() {
+  const n = store.filteredResponses.length;
+
+  let totalRet = 0, totalScore = 0, highRet = 0;
+  const uniqueDepts = new Set();
+  const retentionValues = [];
+  const scoreValues = [];
+
+  store.filteredResponses.forEach(item => {
+    totalRet += item.retention || 0;
+    totalScore += item.avg_score || 0;
+    if (item.retention >= 70) highRet++;
+    if (item.dept) uniqueDepts.add(item.dept);
+    retentionValues.push(item.retention || 0);
+    scoreValues.push(item.avg_score || 0);
+  });
+
+  const avgRet = n ? Math.round(totalRet / n) : 0;
+  const avgConf = n ? (totalScore / n) : 0;
+
+  document.getElementById('statTotal').textContent = n;
+  document.getElementById('statRet').textContent = n ? `${avgRet}%` : '—';
+  document.getElementById('statDept').textContent = uniqueDepts.size;
+  document.getElementById('statAvgConf').textContent = n ? avgConf.toFixed(2) : '—';
+  document.getElementById('statHighRet').textContent = highRet;
+  document.getElementById('statCompletion').textContent = n ? (n / Math.max(uniqueDepts.size, 1)).toFixed(1) : '—';
+
+  // Insights metrics
+  if (retentionValues.length > 0) {
+    retentionValues.sort((a, b) => a - b);
+    const mid = Math.floor(retentionValues.length / 2);
+    const median = retentionValues.length % 2 ? retentionValues[mid] : (retentionValues[mid-1] + retentionValues[mid]) / 2;
+    document.getElementById('medRetention').textContent = Math.round(median) + '%';
+
+    const mean = retentionValues.reduce((a, b) => a + b, 0) / retentionValues.length;
+    const variance = retentionValues.reduce((s, v) => s + (v - mean) ** 2, 0) / retentionValues.length;
+    document.getElementById('scoreStdDev').textContent = Math.sqrt(variance).toFixed(1);
+  }
+
+  if (store.filteredResponses.length > 0) {
+    const sorted = [...store.filteredResponses].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const latest = new Date(sorted[0].created_at);
+    document.getElementById('latestSub').textContent = latest.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    document.getElementById('responseRate').textContent = `${n} / ${store.allResponses.length} (${store.allResponses.length ? Math.round(n/store.allResponses.length*100) : 0}%)`;
+  }
+}
+
+// ──── CHARTS ────
+function renderCharts() {
+  renderDeptChart();
+  renderRetentionChart();
+  renderRadarChart();
+  renderTimelineChart();
+}
+
+// Department chart — togglable bar/pie
+function renderDeptChart() {
+  const view = store.chartViews.dept;
+  const deptsCount = {};
+  store.allResponses.forEach(item => {
+    if (item.dept) deptsCount[item.dept] = (deptsCount[item.dept] || 0) + 1;
+  });
+
+  const entries = Object.entries(deptsCount).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) {
+    document.getElementById('deptChartEmpty').style.display = 'grid';
+    if (store.charts.dept) { store.charts.dept.destroy(); store.charts.dept = null; }
+    return;
+  }
+  document.getElementById('deptChartEmpty').style.display = 'none';
+
+  const labels = entries.map(e => e[0]);
+  const counts = entries.map(e => e[1]);
+  const colors = labels.map((label, idx) => {
+    const base = PIE_PALETTE[idx % PIE_PALETTE.length];
+    if (store.selectedDept && label !== store.selectedDept) return base + "40";
+    return base;
+  });
+
+  const ctx = document.getElementById('deptChart').getContext('2d');
+  if (store.charts.dept) store.charts.dept.destroy();
+
+  const isBar = view === 'bar';
+  store.charts.dept = new Chart(ctx, {
+    type: isBar ? 'bar' : 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Responses',
+        data: counts,
+        backgroundColor: isBar ? colors.map(c => c + "99") : colors,
+        borderColor: isBar ? colors : labels.map(l => store.selectedDept && l === store.selectedDept ? '#1C2A22' : '#FBF8EE'),
+        borderWidth: isBar ? 1.5 : 2,
+        borderRadius: isBar ? 6 : 0,
+        hoverBackgroundColor: colors
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      ...(isBar ? {
+        scales: { y: { beginAtZero: true, grid: { color: 'rgba(28,42,34,.06)' }, ticks: { font: { family: 'Inter', size: 10 } } }, x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, maxRotation: 45 } } }
+      } : {
+        cutout: '55%',
+        plugins: {
+          legend: { position: 'right', labels: { font: { family: 'Inter', size: 10 }, boxWidth: 10, padding: 6 } }
+        }
+      }),
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+              const pct = total ? ((ctx.parsed / total) * 100).toFixed(0) : 0;
+              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+            }
+          }
+        }
+      },
+      onClick: (evt, items) => {
+        if (!items.length) return;
+        const idx = items[0].index;
+        const clickedDept = labels[idx];
+        store.selectedDept = store.selectedDept === clickedDept ? "" : clickedDept;
+        document.getElementById('fDept').value = store.selectedDept;
+        applyFilters();
+      }
+    }
+  });
+}
+
+// Retention distribution chart
+function renderRetentionChart() {
+  const view = store.chartViews.retention;
+  const ranges = [
+    { label: '0–20%', min: 0, max: 20 },
+    { label: '21–40%', min: 21, max: 40 },
+    { label: '41–60%', min: 41, max: 60 },
+    { label: '61–80%', min: 61, max: 80 },
+    { label: '81–100%', min: 81, max: 100 }
+  ];
+
+  const counts = ranges.map(r => store.allResponses.filter(item => (item.retention || 0) >= r.min && (item.retention || 0) <= r.max).length);
+
+  if (counts.every(c => c === 0)) {
+    document.getElementById('retentionChartEmpty').style.display = 'grid';
+    if (store.charts.retention) { store.charts.retention.destroy(); store.charts.retention = null; }
+    return;
+  }
+  document.getElementById('retentionChartEmpty').style.display = 'none';
+
+  const ctx = document.getElementById('retentionChart').getContext('2d');
+  if (store.charts.retention) store.charts.retention.destroy();
+
+  const barColors = ['#E94B6A', '#F2A93B', '#2E7D5B', '#3A8DCB', '#7E5BD9'];
+  store.charts.retention = new Chart(ctx, {
+    type: view === 'line' ? 'line' : 'bar',
+    data: {
+      labels: ranges.map(r => r.label),
+      datasets: [{
+        label: 'Responses',
+        data: counts,
+        backgroundColor: view === 'bar' ? barColors.map(c => c + "88") : 'rgba(46,125,91,0.15)',
+        borderColor: view === 'line' ? COLORS.leaf : barColors,
+        borderWidth: view === 'line' ? 3 : 1.5,
+        fill: view === 'line',
+        tension: 0.35,
+        pointRadius: view === 'line' ? 5 : undefined,
+        pointBackgroundColor: view === 'line' ? COLORS.leaf : undefined,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(28,42,34,.06)' }, ticks: { stepSize: 1, font: { family: 'Space Mono', size: 10 } } },
+        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+// Radar chart
+function renderRadarChart() {
+  if (store.allResponses.length === 0) {
+    document.getElementById('radarChartEmpty').style.display = 'grid';
+    if (store.charts.radar) { store.charts.radar.destroy(); store.charts.radar = null; }
+    return;
+  }
+  document.getElementById('radarChartEmpty').style.display = 'none';
+
+  const cohortAverages = new Array(8).fill(0);
+  const cohortCounts = new Array(8).fill(0);
+  store.allResponses.forEach(item => {
+    if (item.scores) {
+      item.scores.forEach((score, idx) => { cohortAverages[idx] += score; cohortCounts[idx]++; });
+    }
+  });
+  const finalCohort = cohortAverages.map((total, idx) => cohortCounts[idx] ? +(total / cohortCounts[idx]).toFixed(2) : 0);
+
+  let deptAvg = null;
+  const deptScores = new Array(8).fill(0);
+  const deptCounts = new Array(8).fill(0);
+  let hasDeptData = false;
+
+  if (store.selectedDept) {
+    store.allResponses.forEach(item => {
+      if (item.dept === store.selectedDept && item.scores) {
+        hasDeptData = true;
+        item.scores.forEach((score, idx) => { deptScores[idx] += score; deptCounts[idx]++; });
+      }
+    });
+  }
+  if (hasDeptData) {
+    deptAvg = deptScores.map((total, idx) => deptCounts[idx] ? +(total / deptCounts[idx]).toFixed(2) : 0);
+  }
+
+  const labels = CAPS.map(c => `${c[0]} · ${c[1].split(' / ')[0]}`);
+  const datasets = [];
+
+  datasets.push({
+    label: 'Cohort Avg',
+    data: finalCohort,
+    backgroundColor: deptAvg ? 'transparent' : COLORS.leafAlpha,
+    borderColor: COLORS.leaf,
+    borderWidth: 2,
+    pointBackgroundColor: COLORS.leaf,
+    borderDash: deptAvg ? [4, 4] : []
+  });
+
+  if (deptAvg) {
+    datasets.push({
+      label: `${store.selectedDept} Avg`,
+      data: deptAvg,
+      backgroundColor: COLORS.skyAlpha,
+      borderColor: COLORS.sky,
+      borderWidth: 2.5,
+      pointBackgroundColor: COLORS.sky,
+      fill: true
+    });
+  }
+
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  if (store.charts.radar) store.charts.radar.destroy();
+
+  store.charts.radar = new Chart(ctx, {
+    type: 'radar',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 1, max: 5,
+          ticks: { stepSize: 1, font: { family: 'Space Mono', size: 10 } },
+          grid: { color: 'rgba(28, 42, 34, 0.1)' },
+          angleLines: { color: 'rgba(28, 42, 34, 0.1)' },
+          pointLabels: { font: { family: 'Inter', size: 10, weight: '600' }, color: '#1C2A22' }
+        }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10 }, boxWidth: 10 } }
+      }
+    }
+  });
+}
+
+// Timeline chart — submissions over time
+function renderTimelineChart() {
+  if (store.allResponses.length === 0) {
+    document.getElementById('timelineChartEmpty').style.display = 'grid';
+    if (store.charts.timeline) { store.charts.timeline.destroy(); store.charts.timeline = null; }
+    return;
+  }
+  document.getElementById('timelineChartEmpty').style.display = 'none';
+
+  // Group by date
+  const dateMap = {};
+  store.allResponses.forEach(item => {
+    const d = new Date(item.created_at);
+    const key = d.toISOString().split('T')[0];
+    dateMap[key] = (dateMap[key] || 0) + 1;
+  });
+
+  const sortedDates = Object.keys(dateMap).sort();
+  if (sortedDates.length === 0) return;
+
+  // Aggregate by week for cleaner display
+  const weekMap = {};
+  sortedDates.forEach(dateStr => {
+    const d = new Date(dateStr);
+    const day = d.getDay();
+    const sun = new Date(d);
+    sun.setDate(d.getDate() - day);
+    const weekKey = sun.toISOString().split('T')[0];
+    weekMap[weekKey] = (weekMap[weekKey] || 0) + dateMap[dateStr];
+  });
+
+  const sortedWeeks = Object.keys(weekMap).sort();
+  const cumulative = [];
+  let total = 0;
+  sortedWeeks.forEach(w => { total += weekMap[w]; cumulative.push({ x: w, y: total }); });
+
+  const ctx = document.getElementById('timelineChart').getContext('2d');
+  if (store.charts.timeline) store.charts.timeline.destroy();
+
+  store.charts.timeline = new Chart(ctx, {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Weekly Submissions',
+          data: sortedWeeks.map(w => ({ x: w, y: weekMap[w] })),
+          borderColor: COLORS.leaf,
+          backgroundColor: COLORS.leafAlpha,
+          borderWidth: 2.5,
+          fill: false,
+          tension: 0.3,
+          pointRadius: 4,
+          pointBackgroundColor: COLORS.leaf,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Cumulative Total',
+          data: cumulative,
+          borderColor: COLORS.sun,
+          backgroundColor: COLORS.sunAlpha,
+          borderWidth: 2,
+          borderDash: [6, 3],
+          fill: false,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: COLORS.sun,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          type: 'time',
+          time: { unit: 'week', displayFormats: { week: 'MMM d' } },
+          grid: { color: 'rgba(28,42,34,.06)' },
+          ticks: { font: { family: 'Inter', size: 10 }, maxRotation: 30 }
+        },
+        y: {
+          position: 'left',
+          beginAtZero: true,
+          title: { display: true, text: 'Weekly', font: { family: 'Inter', size: 10 } },
+          grid: { color: 'rgba(28,42,34,.06)' },
+          ticks: { stepSize: 1, font: { family: 'Space Mono', size: 10 } }
+        },
+        y1: {
+          position: 'right',
+          beginAtZero: true,
+          title: { display: true, text: 'Total', font: { family: 'Inter', size: 10 } },
+          grid: { drawOnChartArea: false },
+          ticks: { font: { family: 'Space Mono', size: 10 } }
+        }
+      },
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: 'Inter', size: 10 }, boxWidth: 10, padding: 8 } }
+      }
+    }
+  });
+}
+
+// Toggle chart type
+function toggleChartView(chart, type) {
+  if (chart === 'dept') store.chartViews.dept = type;
+  else if (chart === 'retention') store.chartViews.retention = type;
+  else if (chart === 'timeline') store.chartViews.timeline = type;
+  renderCharts();
+}
+
+// ──── INSIGHTS ────
+function renderInsights() {
+  // Capability breakdown
+  const capTotals = new Array(8).fill(0);
+  const capCounts = new Array(8).fill(0);
+  store.filteredResponses.forEach(item => {
+    if (item.scores) {
+      item.scores.forEach((score, idx) => { capTotals[idx] += score; capCounts[idx]++; });
+    }
+  });
+  const capAverages = capTotals.map((total, idx) => capCounts[idx] ? (total / capCounts[idx]) : 0);
+
+  const capBreakdown = document.getElementById('capBreakdown');
+  const sortedCaps = CAPS.map((cap, idx) => ({ ...cap, avg: capAverages[idx] }))
+    .sort((a, b) => b.avg - a.avg);
+
+  capBreakdown.innerHTML = sortedCaps.map((cap, i) => {
+    const pct = (cap.avg / 5) * 100;
+    let color = COLORS.rose, colorClass = 'negative';
+    if (cap.avg >= 4) { color = COLORS.leaf; colorClass = ''; }
+    else if (cap.avg >= 3) { color = COLORS.sun; colorClass = 'neutral'; }
+    return `<div class="insight-item">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="label">${cap[0]} · ${cap[1].split(' / ')[0]}</span>
+          <span class="value ${colorClass}">${cap.avg ? cap.avg.toFixed(1) : '—'}</span>
+        </div>
+        <div class="insight-bar"><div class="insight-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Top departments
+  const deptStats = {};
+  store.filteredResponses.forEach(item => {
+    if (!item.dept) return;
+    if (!deptStats[item.dept]) deptStats[item.dept] = { count: 0, totalRet: 0, totalScore: 0 };
+    deptStats[item.dept].count++;
+    deptStats[item.dept].totalRet += item.retention || 0;
+    deptStats[item.dept].totalScore += item.avg_score || 0;
+  });
+
+  const topDepts = Object.entries(deptStats)
+    .map(([name, s]) => ({ name, ...s, avgRet: s.totalRet / s.count, avgScore: s.totalScore / s.count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  document.getElementById('topDepts').innerHTML = topDepts.length === 0
+    ? '<div class="insight-item"><span class="label">No department data</span></div>'
+    : topDepts.map(d => `<div class="insight-item">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="label">${escapeHtml(d.name)} <span style="font-size:10px;color:var(--ink-soft);font-family:var(--mono)">(${d.count})</span></span>
+          <span class="value">${d.avgScore.toFixed(1)}/5</span>
+        </div>
+        <div class="insight-bar"><div class="insight-bar-fill" style="width:${(d.avgScore/5)*100}%;background:${COLORS.leaf}"></div></div>
+      </div>
+    </div>`).join('');
+}
+
+// ──── ACTIVE FILTERS ────
+function renderActiveFilters() {
+  const container = document.getElementById('activeFilters');
+  const chips = [];
+  if (store.selectedDept) chips.push(`<span class="chip" onclick="clearDeptFilter()">dept: <b>${escapeHtml(store.selectedDept)}</b> <span class="close">×</span></span>`);
+  if (store.searchQuery) chips.push(`<span class="chip" onclick="clearSearchFilter()">search: <b>"${escapeHtml(store.searchQuery)}"</b> <span class="close">×</span></span>`);
+  if (store.minRet) chips.push(`<span class="chip" onclick="clearMinRetFilter()">ret ≥ <b>${store.minRet}%</b> <span class="close">×</span></span>`);
+  if (store.maxRet) chips.push(`<span class="chip" onclick="clearMaxRetFilter()">ret ≤ <b>${store.maxRet}%</b> <span class="close">×</span></span>`);
+  if (store.minScore) chips.push(`<span class="chip" onclick="clearScoreFilter()">score ≥ <b>${store.minScore}</b> <span class="close">×</span></span>`);
+  if (store.dateFrom) chips.push(`<span class="chip" onclick="clearDateFrom()">from: <b>${store.dateFrom}</b> <span class="close">×</span></span>`);
+  if (store.dateTo) chips.push(`<span class="chip" onclick="clearDateTo()">to: <b>${store.dateTo}</b> <span class="close">×</span></span>`);
+
+  container.style.display = chips.length > 0 ? 'flex' : 'none';
+  container.innerHTML = chips.join('');
+
+  const countEl = document.getElementById('filterCount');
+  if (chips.length > 0) countEl.textContent = `${store.filteredResponses.length} of ${store.allResponses.length}`;
+  else countEl.textContent = '';
+}
+
+function clearDeptFilter() { store.selectedDept = ""; document.getElementById('fDept').value = ""; applyFilters(); }
+function clearSearchFilter() { document.getElementById('fSearch').value = ""; applyFilters(); }
+function clearMinRetFilter() { document.getElementById('fMinRet').value = ""; applyFilters(); }
+function clearMaxRetFilter() { document.getElementById('fMaxRet').value = ""; applyFilters(); }
+function clearScoreFilter() { document.getElementById('fMinScore').value = ""; applyFilters(); }
+function clearDateFrom() { document.getElementById('fDateFrom').value = ""; applyFilters(); }
+function clearDateTo() { document.getElementById('fDateTo').value = ""; applyFilters(); }
+function onDeptSelect(dept) { store.selectedDept = dept; applyFilters(); }
+
+function resetFilters() {
+  ['fSearch','fDept','fMinRet','fMaxRet','fMinScore','fDateFrom','fDateTo'].forEach(id => document.getElementById(id).value = '');
+  store.selectedDept = "";
+  applyFilters();
+}
+
+function toggleFilterBar() {
+  document.getElementById('filterForm').classList.toggle('collapsed');
+}
+
+// ──── TABLE ────
+function renderTable() {
+  const tbody = document.getElementById('rows');
+  const rowCount = document.getElementById('rowCount');
+
+  if (store.filteredResponses.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">🌱</div>No matching check-ins found. Try adjusting filters.</div></td></tr>`;
+    rowCount.textContent = '0 responses';
+    document.getElementById('prevBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    document.getElementById('pageInfo').textContent = 'Page 1 of 1';
+    return;
+  }
+
+  const totalPages = Math.ceil(store.filteredResponses.length / store.limit);
+  const startIdx = (store.page - 1) * store.limit;
+  const paginated = store.filteredResponses.slice(startIdx, startIdx + store.limit);
+
+  tbody.innerHTML = paginated.map(r => {
+    const initials = getInitials(r.name);
+    const when = new Date(r.created_at);
+    const whenStr = isNaN(when) ? '—' : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const avgScore = r.avg_score || 0;
+    const filledStars = '★'.repeat(Math.round(avgScore));
+    const emptyStars = '☆'.repeat(5 - Math.round(avgScore));
+    const deptPill = r.dept ? `<span class="dept-pill">${escapeHtml(r.dept)}</span>` : `<span class="dept-pill blank">—</span>`;
+
+    const retPct = r.retention || 0;
+    let retClass = 'mid';
+    if (retPct >= 60) retClass = 'hi';
+    else if (retPct < 40) retClass = 'lo';
+
+    return `<tr onclick="openDetailsModal('${r.id}')">
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="cell-avatar">${escapeHtml(initials)}</div>
+          <span class="cell-name">${escapeHtml(r.name)}</span>
+        </div>
+      </td>
+      <td>${deptPill}</td>
+      <td>
+        <div class="ret-bar-wrap">
+          <div class="ret-bar"><div class="ret-bar-fill ${retClass}" style="width:${retPct}%"></div></div>
+          <b style="font-size:13px">${retPct}%</b>
+        </div>
+      </td>
+      <td>
+        <div class="scores-summary">
+          <span class="avg-num">${avgScore.toFixed(1)}</span>
+          <span class="stars" title="Avg: ${avgScore.toFixed(2)}/5">${filledStars}${emptyStars}</span>
+        </div>
+      </td>
+      <td class="cell-stop">${escapeHtml(r.stop)}</td>
+      <td style="font-size:11px;color:var(--ink-soft);white-space:nowrap">${escapeHtml(whenStr)}</td>
+    </tr>`;
+  }).join('');
+
+  rowCount.textContent = `${store.filteredResponses.length} responses`;
+  document.getElementById('pageInfo').textContent = `Page ${store.page} of ${totalPages}`;
+  document.getElementById('prevBtn').disabled = store.page === 1;
+  document.getElementById('nextBtn').disabled = store.page === totalPages;
+
+  for (const col of ['name', 'dept', 'retention', 'avg_score', 'created_at']) {
+    const arr = document.getElementById('arr-' + col);
+    if (arr) arr.textContent = store.sortBy === col ? (store.sortDir === 'desc' ? '↓' : '↑') : '';
+  }
+}
+
+document.querySelectorAll('thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    store.sortBy = col;
+    store.sortDir = store.sortBy === col && store.sortDir === 'desc' ? 'asc' : 'desc';
+    sortData();
+    renderTable();
+  });
+});
+
+function prevPage() { if (store.page > 1) { store.page--; renderTable(); } }
+function nextPage() {
+  const totalPages = Math.ceil(store.filteredResponses.length / store.limit);
+  if (store.page < totalPages) { store.page++; renderTable(); }
+}
+
+// ──── MODAL ────
+function openDetailsModal(id) {
+  const response = store.allResponses.find(r => r.id === id);
+  if (!response) return;
+
+  document.getElementById('mAvatar').textContent = getInitials(response.name);
+  document.getElementById('mName').textContent = response.name;
+  document.getElementById('mDept').textContent = response.dept || '—';
+
+  const when = new Date(response.created_at);
+  document.getElementById('mDate').textContent = isNaN(when) ? '' : when.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  const listEl = document.getElementById('mCapsList');
+  listEl.innerHTML = CAPS.map((cap, idx) => {
+    const score = response.scores && response.scores[idx] ? response.scores[idx] : 0;
+    const pct = (score / 5) * 100;
+    let sc = 'lo', bc = 'lo';
+    if (score >= 4) { sc = 'hi'; bc = 'hi'; } else if (score >= 3) { sc = 'mid'; bc = 'mid'; }
+    return `<div class="modal-cap-row">
+      <div class="modal-cap-header">
+        <span class="modal-cap-name">${cap[0]} · ${cap[1]}</span>
+        <span class="modal-cap-score ${sc}">${score} / 5</span>
+      </div>
+      <p class="modal-cap-desc">${cap[2]}</p>
+      <div class="modal-cap-bar"><div class="modal-cap-bar-fill ${bc}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const ret = response.retention || 0;
+  document.getElementById('mRetPercent').textContent = `${ret}%`;
+  const circ = 2 * Math.PI * 30;
+  document.getElementById('mRetCircle').style.strokeDasharray = circ;
+  document.getElementById('mRetCircle').style.strokeDashoffset = circ - (ret / 100) * circ;
+  document.getElementById('mStopText').textContent = response.stop || 'No commitment logged.';
+
+  document.getElementById('detailsModal').classList.add('show');
+}
+
+function closeDetailsModal(event) {
+  if (event.target === event.currentTarget || event.key === 'Escape') {
+    document.getElementById('detailsModal').classList.remove('show');
+  }
+}
+
+document.getElementById('detailsModal')?.addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('detailsModal')?.classList.remove('show'); });
+
+// ──── MOBILE NAV ────
+function switchSection(section) {
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.section === section));
+
+  const targets = {
+    overview: '.stats',
+    charts: '.charts-row',
+    analytics: '.insights-row',
+    table: '.tbl-card'
+  };
+  const selector = targets[section];
+  if (!selector) return;
+
+  const el = document.querySelector(selector);
+  if (!el) return;
+
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ──── EXPORT CSV ────
+function exportCSV() {
+  const data = store.filteredResponses;
+  if (!data.length) { alert('No data to export'); return; }
+
+  const headers = ['Name', 'Department', 'Retention %', 'Avg Score', 'Stop Commitment', 'Timestamp'];
+  const rows = data.map(r => [
+    `"${(r.name || '').replace(/"/g, '""')}"`,
+    `"${(r.dept || '').replace(/"/g, '""')}"`,
+    r.retention || 0,
+    (r.avg_score || 0).toFixed(2),
+    `"${(r.stop || '').replace(/"/g, '""')}"`,
+    r.created_at || ''
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `commerce_analysis_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ──── INIT ────
+loadData();
+setInterval(loadData, 15000);
+</script>
+</body>
+</html>

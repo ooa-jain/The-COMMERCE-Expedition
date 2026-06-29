@@ -37,6 +37,12 @@ async def index(request: Request):
     return templates.TemplateResponse("index.html", _ctx(request))
 
 
+@router.get("/commerce-analysis", response_class=HTMLResponse, name="commerce_analysis")
+async def commerce_analysis(request: Request):
+    return templates.TemplateResponse("commerce_analysis.html", _ctx(request))
+
+
+
 # ----------- Admin login / logout -----------
 
 @router.get("/admin/login", response_class=HTMLResponse)

@@ -30,6 +30,36 @@ async def submit_response(payload: ResponseIn):
     return {"id": str(result.inserted_id), "ok": True}
 
 
+# ------------------------- Public: list all responses for analysis -------------------------
+
+@router.get("/api/public/responses", response_model=List[ResponseOut])
+async def list_public_responses(
+    limit: int = Query(5000, ge=1, le=10000),
+):
+    """Public unauthenticated endpoint to fetch all responses for the public analysis dashboard."""
+    cursor = (
+        get_db()[settings.RESPONSES_COLLECTION]
+        .find()
+        .sort("created_at", DESCENDING)
+        .limit(limit)
+    )
+    rows: list[dict] = []
+    async for d in cursor:
+        rows.append(
+            {
+                "id": str(d["_id"]),
+                "name": d.get("name", "Anonymous"),
+                "dept": d.get("dept", ""),
+                "scores": d.get("scores", []),
+                "retention": int(d.get("retention", 0)),
+                "stop": d.get("stop", ""),
+                "created_at": d.get("created_at", datetime.now(timezone.utc)),
+            }
+        )
+    return rows
+
+
+
 # ------------------------- Admin: list / filter / sort -------------------------
 
 @router.get("/api/admin/responses", response_model=List[ResponseOut], dependencies=[Depends(require_admin)])
